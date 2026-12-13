@@ -295,3 +295,10 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font
 .btnlink{display:inline-block;margin-left:10px;color:var(--navy);font-weight:600}
 .big.speak .ic{background:#fdeaea}
 .pchips a.s{background:#fdeaea;color:#a12a2a}
+/* "I'm ready" screen: questions stay hidden until the timer starts */
+main.waiting .part,main.waiting .finish,main.waiting #result,body.waiting nav{display:none}
+.ready{text-align:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.ready button{background:var(--green);color:#fff;border:0;border-radius:12px;padding:15px 30px;font:700 19px inherit;cursor:pointer;box-shadow:0 4px 14px rgba(31,157,87,.3)}
+.ready button:hover{filter:brightness(1.08)}
+.ready p{color:var(--mute);margin:8px 0 0;font-size:15px}
+body.waiting #bReset{display:none}
