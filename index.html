@@ -9,18 +9,31 @@
 <body>
 <div class="hero"><div class="hero-in">
  <h1>A2 Key for Schools &ndash; Practice Tests</h1>
- <p>Choose a test, then choose what to practise: the full test, one paper, or just one part.</p>
+ <p id="heroSub">Welcome! Please tell us who you are to begin.</p>
 </div></div>
 <main>
+ <div class="intro welcome" id="welcome" style="display:none">
+  <h1>&#128075; Welcome</h1>
+  <p>Write your full name and choose your class. Your teacher will see your results with this name.</p>
+  <div class="namebox" id="nameBox"><div class="row2">
+   <div><label for="sName">&#9998; Your full name:</label><input id="sName" type="text" maxlength="60" autocomplete="name" placeholder="e.g. Nguyen Van An"></div>
+   <div><label for="sClass">Your class:</label><span id="classField"></span></div>
+  </div><div class="nm" id="nameMsg">Please write your full name and your class.</div></div>
+  <div class="finish" style="margin:18px 0 4px"><button id="bGo">Continue &rarr;</button></div>
+ </div>
+ <div id="chooser" style="display:none">
+ <div class="hello" id="hello"></div>
  <div class="tests" id="tests"></div>
  <div class="howto">
   <h3>How it works</h3>
   <ul>
    <li><b>Full test</b> &ndash; Reading &amp; Writing and Listening together (90 minutes).</li>
    <li><b>Reading &amp; Writing</b> &ndash; Parts 1&ndash;7 (60 minutes). <b>Listening</b> &ndash; Parts 1&ndash;5 (30 minutes).</li>
+   <li><b>Speaking</b> &ndash; the examiner&rsquo;s questions are read aloud; record your answers and listen back. Recordings stay on your device.</li>
    <li><b>One part</b> &ndash; open &ldquo;Practise one part&rdquo; on a test card for a short practice.</li>
    <li>Your answers are saved on this device. When you finish, you see your score and the correct answers.</li>
   </ul>
+ </div>
  </div>
  <div id="qrOv"><div><span id="qrBig"></span><p>Scan with your phone camera &middot; tap to close</p></div></div>
  <div class="join" id="join"><div class="qrbox empty" id="qrBox">QR code</div><div class="jt"><h3>&#128241; Open on your phone</h3><p>Open your phone camera and scan this QR code to open the tests.</p><p style="color:var(--mute);font-size:14px">Tip: tap the code to make it full-screen.</p><div class="url" id="qrUrl" style="display:none"></div></div></div>
@@ -30,7 +43,41 @@
 <script src="assets/qrcode.js"></script>
 <script>
 (function(){
-var CFG=window.KET_CONFIG||{},TESTS=CFG.tests||[3,4,5,6];
+var CFG=window.KET_CONFIG||{},TESTS=CFG.tests||[3,4,5,6],CLASSES=CFG.classes||[];
+function $(id){return document.getElementById(id)}
+function gl(k){try{return localStorage.getItem('a2key_'+k)||''}catch(e){return ''}}
+function gs(k,v){try{localStorage.setItem('a2key_'+k,v)}catch(e){}}
+function escH(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+var params={};location.search.replace(/^\?/,'').split('&').forEach(function(kv){var p=kv.split('=');if(p[0])params[decodeURIComponent(p[0])]=decodeURIComponent(p[1]||'')});
+/* ----- step 1: name & class ----- */
+$('classField').innerHTML=CLASSES.length
+  ?'<select id="sClass"><option value="">&ndash; choose your class &ndash;</option>'+CLASSES.map(function(c){return '<option>'+escH(c)+'</option>'}).join('')+'</select>'
+  :'<input id="sClass" type="text" maxlength="30" placeholder="e.g. KET 1">';
+var sName=$('sName'),sClass=$('sClass');
+function clean(v){return v.replace(/\s+/g,' ').trim()}
+function showWelcome(){
+  sName.value=gl('name');sClass.value=gl('class');
+  $('welcome').style.display='';$('chooser').style.display='none';
+  $('heroSub').textContent='Welcome! Please tell us who you are to begin.';sName.focus();
+}
+function showChooser(){
+  $('welcome').style.display='none';$('chooser').style.display='';
+  $('heroSub').textContent='Choose a test, then choose what to practise: the full test, one paper, speaking, or just one part.';
+  $('hello').innerHTML='Hi <b>'+escH(gl('name'))+'</b> &middot; Class <b>'+escH(gl('class'))+'</b> <a href="#" id="chg">Not you? Change</a>';
+  $('chg').onclick=function(e){e.preventDefault();showWelcome()};
+}
+function go(){
+  var n=clean(sName.value),c=clean(sClass.value);
+  if(n.length<2||!c){var b=$('nameBox');b.classList.remove('err');void b.offsetWidth;b.classList.add('err');(n.length<2?sName:sClass).focus();return}
+  gs('name',n);gs('class',c);
+  if(params.next&&/^t=\d+&s=\w+$/.test(params.next)){location.href='test.html?'+params.next;return}
+  if(params.next&&/^speaking\.html\?t=\d+(&p=[12])?$/.test(params.next)){location.href=params.next;return}
+  showChooser();window.scrollTo(0,0);
+}
+$('bGo').onclick=go;
+sName.addEventListener('keydown',function(e){if(e.key==='Enter')go()});
+sClass.addEventListener('keydown',function(e){if(e.key==='Enter')go()});
+if(clean(gl('name')).length>=2&&clean(gl('class'))&&!params.change)showChooser();else showWelcome();
 function st(t,s){try{return localStorage.getItem('a2key_st_t'+t+'_'+s)}catch(e){return null}}
 function badge(t,s){var v=st(t,s);if(!v)return '';if(v==='progress')return '<span class="st prog">in progress</span>';return '<span class="st done">&#10003; '+v.slice(5)+'</span>'}
 var parts=[['rw1','R&amp;W 1'],['rw2','R&amp;W 2'],['rw3','R&amp;W 3'],['rw4','R&amp;W 4'],['rw5','R&amp;W 5'],['rw6','R&amp;W 6'],['rw7','R&amp;W 7'],['l1','Listening 1'],['l2','Listening 2'],['l3','Listening 3'],['l4','Listening 4'],['l5','Listening 5']];
@@ -40,7 +87,8 @@ document.getElementById('tests').innerHTML=TESTS.map(function(t){
    +'<a class="big full" href="'+u('full')+'"><span class="ic">&#9733;</span><div><b>Full test</b><span>R&amp;W + Listening &middot; 90 min</span></div>'+badge(t,'full')+'</a>'
    +'<a class="big" href="'+u('rw')+'"><span class="ic">&#128214;</span><div><b>Reading &amp; Writing</b><span>Parts 1&ndash;7 &middot; 60 min</span></div>'+badge(t,'rw')+'</a>'
    +'<a class="big listen" href="'+u('listen')+'"><span class="ic">&#127911;</span><div><b>Listening</b><span>Parts 1&ndash;5 &middot; 30 min</span></div>'+badge(t,'listen')+'</a>'
-   +'<details><summary>Practise one part</summary><div class="pchips">'+parts.map(function(p){return '<a'+(p[0][0]==='l'?' class="l"':'')+' href="'+u(p[0])+'">'+p[1]+'</a>'}).join('')+'</div></details>'
+   +'<a class="big speak" href="speaking.html?t='+t+'"><span class="ic">&#127908;</span><div><b>Speaking</b><span>Parts 1&ndash;2 &middot; record &amp; listen back</span></div>'+badge(t,'speak')+'</a>'
+   +'<details><summary>Practise one part</summary><div class="pchips">'+parts.map(function(p){return '<a'+(p[0][0]==='l'?' class="l"':'')+' href="'+u(p[0])+'">'+p[1]+'</a>'}).join('')+'<a class="s" href="speaking.html?t='+t+'&amp;p=1">Speaking 1</a><a class="s" href="speaking.html?t='+t+'&amp;p=2">Speaking 2</a></div></details>'
    +'</div></div>';
 }).join('');
 /* QR code for this page */
