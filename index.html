@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2 Key for Schools – Practice Tests</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="hero"><div class="hero-in">
+ <h1>A2 Key for Schools &ndash; Practice Tests</h1>
+ <p>Choose a test, then choose what to practise: the full test, one paper, or just one part.</p>
+</div></div>
+<main>
+ <div class="tests" id="tests"></div>
+ <div class="howto">
+  <h3>How it works</h3>
+  <ul>
+   <li><b>Full test</b> &ndash; Reading &amp; Writing and Listening together (90 minutes).</li>
+   <li><b>Reading &amp; Writing</b> &ndash; Parts 1&ndash;7 (60 minutes). <b>Listening</b> &ndash; Parts 1&ndash;5 (30 minutes).</li>
+   <li><b>One part</b> &ndash; open &ldquo;Practise one part&rdquo; on a test card for a short practice.</li>
+   <li>Your answers are saved on this device. When you finish, you see your score and the correct answers.</li>
+  </ul>
+ </div>
+ <div id="qrOv"><div><span id="qrBig"></span><p>Scan with your phone camera &middot; tap to close</p></div></div>
+ <div class="join" id="join"><div class="qrbox empty" id="qrBox">QR code</div><div class="jt"><h3>&#128241; Open on your phone</h3><p>Open your phone camera and scan this QR code to open the tests.</p><p style="color:var(--mute);font-size:14px">Tip: tap the code to make it full-screen.</p><div class="url" id="qrUrl" style="display:none"></div></div></div>
+</main>
+<footer>Practice material from <i>A2 Key for Schools Trainer 1</i> (Cambridge University Press), Tests 3&ndash;6. For classroom use.</footer>
+<script src="config.js"></script>
+<script src="assets/qrcode.js"></script>
+<script>
+(function(){
+var CFG=window.KET_CONFIG||{},TESTS=CFG.tests||[3,4,5,6];
+function st(t,s){try{return localStorage.getItem('a2key_st_t'+t+'_'+s)}catch(e){return null}}
+function badge(t,s){var v=st(t,s);if(!v)return '';if(v==='progress')return '<span class="st prog">in progress</span>';return '<span class="st done">&#10003; '+v.slice(5)+'</span>'}
+var parts=[['rw1','R&amp;W 1'],['rw2','R&amp;W 2'],['rw3','R&amp;W 3'],['rw4','R&amp;W 4'],['rw5','R&amp;W 5'],['rw6','R&amp;W 6'],['rw7','R&amp;W 7'],['l1','Listening 1'],['l2','Listening 2'],['l3','Listening 3'],['l4','Listening 4'],['l5','Listening 5']];
+document.getElementById('tests').innerHTML=TESTS.map(function(t){
+  var u=function(s){return 'test.html?t='+t+'&amp;s='+s};
+  return '<div class="tcard"><h2>Test '+t+'<small>Practice test</small></h2><div class="tb">'
+   +'<a class="big full" href="'+u('full')+'"><span class="ic">&#9733;</span><div><b>Full test</b><span>R&amp;W + Listening &middot; 90 min</span></div>'+badge(t,'full')+'</a>'
+   +'<a class="big" href="'+u('rw')+'"><span class="ic">&#128214;</span><div><b>Reading &amp; Writing</b><span>Parts 1&ndash;7 &middot; 60 min</span></div>'+badge(t,'rw')+'</a>'
+   +'<a class="big listen" href="'+u('listen')+'"><span class="ic">&#127911;</span><div><b>Listening</b><span>Parts 1&ndash;5 &middot; 30 min</span></div>'+badge(t,'listen')+'</a>'
+   +'<details><summary>Practise one part</summary><div class="pchips">'+parts.map(function(p){return '<a'+(p[0][0]==='l'?' class="l"':'')+' href="'+u(p[0])+'">'+p[1]+'</a>'}).join('')+'</div></details>'
+   +'</div></div>';
+}).join('');
+/* QR code for this page */
+var box=document.getElementById('qrBox');
+if(/^https?:$/.test(location.protocol)){
+  var u=location.href.split('#')[0].split('?')[0];
+  var qr=qrcode(0,'M');qr.addData(u);qr.make();
+  var svg=qr.createSvgTag({cellSize:4,margin:0,scalable:true});
+  box.className='qrbox';box.innerHTML=svg;document.getElementById('qrBig').innerHTML=svg;
+  var el=document.getElementById('qrUrl');el.textContent=u;el.style.display='inline-block';
+  box.addEventListener('click',function(){document.getElementById('qrOv').classList.add('on')});
+  document.getElementById('qrOv').addEventListener('click',function(){this.classList.remove('on')});
+}else{document.getElementById('join').style.display='none'}
+})();
+</script>
+</body>
+</html>
