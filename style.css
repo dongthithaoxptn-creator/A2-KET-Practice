@@ -302,3 +302,8 @@ main.waiting .part,main.waiting .finish,main.waiting #result,body.waiting nav{di
 .ready button:hover{filter:brightness(1.08)}
 .ready p{color:var(--mute);margin:8px 0 0;font-size:15px}
 body.waiting #bReset{display:none}
+.sendbox{background:#fff;border:2px solid var(--teal);border-radius:14px;padding:16px 20px;text-align:center;margin-bottom:18px}
+.sendbox p{margin:0 0 10px}
+.sendbox #bSend{background:var(--teal);color:#fff;border:0;border-radius:12px;padding:13px 28px;font:700 18px inherit;cursor:pointer}
+.sendbox #bSend:disabled{opacity:.6;cursor:wait}
+.sendbox .send{margin-top:10px}
