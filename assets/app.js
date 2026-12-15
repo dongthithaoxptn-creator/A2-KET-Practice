@@ -11,7 +11,7 @@ var MODES={
   rw:{label:'Reading & Writing',parts:RW,min:60,chips:['Reading &amp; Writing: Parts 1&ndash;7 (Q1&ndash;32)']},
   listen:{label:'Listening',parts:LS,min:30,chips:['Listening: Parts 1&ndash;5 (Q1&ndash;25)']}
 };
-var PART_MIN={rw1:6,rw2:8,rw3:8,rw4:6,rw5:6,rw6:10,rw7:12,l1:8,l2:6,l3:6,l4:8,l5:12};
+var PART_MIN={rw1:7,rw2:7,rw3:7,rw4:7,rw5:7,rw6:7,rw7:7,l1:7,l2:7,l3:7,l4:7,l5:7};
 Object.keys(PART_MIN).forEach(function(p){MODES[p]={label:PART_NAMES[p].replace('R&W','Reading & Writing Part').replace('Listening','Listening Part'),parts:[p],min:PART_MIN[p],chips:[]}});
 
 function $(s,r){return (r||document).querySelector(s)}
@@ -27,6 +27,7 @@ sc.onload=function(){if(window.KET_TEST)init(window.KET_TEST);else fail()};sc.on
 function fail(){$('#app').innerHTML='<div class="loading">Sorry, this test could not be loaded. <a href="index.html">Back to all tests</a></div>'}
 
 function init(TEST){
+if(!((localStorage.getItem('a2key_name')||'').trim()&&(localStorage.getItem('a2key_class')||'').trim())){location.replace('index.html?next='+encodeURIComponent('t='+T+'&s='+S));return}
 var TOTAL=MODE.min*60*1000,KEY='a2key_t'+T+'_'+S+'_';
 var ANSWERS=TEST.answers,SAMPLES=TEST.samples;
 var TITLE='A2 Key for Schools – Test '+T+(S==='full'?'':' – '+MODE.label);
@@ -40,40 +41,36 @@ var hasL=MODE.parts.some(function(p){return p[0]==='l'}),hasW=MODE.parts.some(fu
 var nav=MODE.parts.map(function(p){return '<a'+(p[0]==='l'?' class="l"':'')+' href="#'+p+'">'+PART_NAMES[p].replace('&','&amp;')+'</a>'}).join('');
 var h='<div id="bar"><div class="bar-in"><div class="brand"><a class="home-link" href="index.html">&larr; All tests</a><b>A2 Key for Schools &middot; Test '+T+(S==='full'?'':' &middot; '+escH(MODE.label))+'</b><small id="who"></small></div>'
  +'<div id="clock" role="timer" aria-live="off">'+(MODE.min<10?'0':'')+MODE.min+':00</div>'
- +'<div class="btns"><button id="bStart">&#9654; Start</button><button id="bPause" style="display:none">&#10074;&#10074; Pause</button><button id="bReset">&#8635; Reset</button></div></div>'
+ +'<div class="btns"><button id="bReset">&#8635; Start again</button></div></div>'
  +'<div id="prog"><i></i></div><nav>'+nav+'<a href="#finish">Finish</a></nav>'
  +'<div id="banner">&#9200; Time\'s up! Please stop writing and press &ldquo;Finish&rdquo;.</div></div><main>'
  +'<div class="intro"><h1>A2 Key for Schools &ndash; Test '+T+(S==='full'?'':' <span class="mode">'+escH(MODE.label)+'</span>')+'</h1>'
- +'<p>When you are ready, press <b>Start</b> and the '+MODE.min+'-minute countdown begins.</p>'
- +'<div class="namebox" id="nameBox"><div class="row2"><div><label for="sName">&#9998; Your full name:</label><input id="sName" type="text" maxlength="60" autocomplete="name" placeholder="e.g. Nguyen Van An"></div>'
- +'<div><label for="sClass">Your class:</label><input id="sClass" type="text" maxlength="30" placeholder="e.g. KET 1"></div></div>'
- +'<div class="nm">Please write your name first. The test can\'t start without it.</div></div>'
+ +'<p>You have <b>'+MODE.min+' minutes</b>. When you press <b>I&rsquo;m ready</b>, the questions appear and the countdown starts. You cannot pause it, just like in the real exam.</p>'
+ +'<div class="student" id="nameBox">&#128100; <span>Student: <b id="stName"></b> &middot; Class: <b id="stClass"></b></span><a href="index.html?change=1">Not you? Change</a></div>'
  +'<div class="chips">'+MODE.chips.map(function(c){return '<span class="chip">'+c+'</span>'}).join('')+'<span class="chip">&#9200; '+MODE.min+' minutes</span></div><ul>'
  +'<li>Choose an answer by tapping it. You can change your answer at any time.</li>'
  +(hasL?'<li>In the Listening parts, press play on the audio. Use headphones if you can.</li>':'')
  +'<li>When you finish, press <b>Finish &amp; check my answers</b>.'+(CFG.sheetUrl?' Your result is sent to your teacher automatically.':' Take a screenshot of your result and send it to your teacher.')+'</li>'
- +'<li>Your answers are saved on this device, so you can refresh the page without losing them.</li></ul></div>'
+ +'<li>Your answers are saved on this device, so you can refresh the page without losing them.</li></ul>'
+ +'<div class="ready" id="ready"><button id="bReady">&#10004; I&rsquo;m ready &ndash; start the '+MODE.min+'-minute timer</button><p>Make sure you have time to finish.'+(hasL?' Have your headphones ready.':'')+'</p></div></div>'
  +MODE.parts.map(function(p){return TEST.parts[p]}).join('\n')
  +'<div class="finish" id="finish"><button id="bFinish">&#10003; Finish &amp; check my answers</button></div><div id="result"></div></main>';
 $('#app').innerHTML=h;
 document.title=TITLE;
 
-/* ---------- name & class ---------- */
-var clock=$('#clock'),prog=$('#prog'),bar=$('#prog i'),banner=$('#banner');
-var sName=$('#sName'),sClass=$('#sClass'),nameBox=$('#nameBox'),who=$('#who');
-function getName(){return sName.value.replace(/\s+/g,' ').trim()}
-function getClass(){return sClass.value.replace(/\s+/g,' ').trim()}
-sName.value=gload('name')||'';sClass.value=gload('class')||'';
-function showWho(){var n=getName();who.textContent=n?'Student: '+n+(getClass()?' ('+getClass()+')':''):MODE.min+' minutes'}
-sName.addEventListener('input',function(){gstore('name',sName.value);nameBox.classList.remove('err');showWho()});
-sClass.addEventListener('input',function(){gstore('class',sClass.value);showWho()});
-showWho();
+/* ---------- name & class (entered on the home page) ---------- */
+var clock=$('#clock'),prog=$('#prog'),bar=$('#prog i'),banner=$('#banner'),who=$('#who');
+function getName(){return (gload('name')||'').replace(/\s+/g,' ').trim()}
+function getClass(){return (gload('class')||'').replace(/\s+/g,' ').trim()}
+$('#stName').textContent=getName();$('#stClass').textContent=getClass();
+who.textContent='Student: '+getName()+(getClass()?' ('+getClass()+')':'');
 
-/* ---------- timer ---------- */
-var bStart=$('#bStart'),bPause=$('#bPause'),bReset=$('#bReset');
+/* ---------- timer: starts when the student presses "I'm ready" and cannot be paused ---------- */
+var bReady=$('#bReady'),bReset=$('#bReset'),mainEl=$('main');
 var remaining=TOTAL,endAt=0,running=false,tick=null,started=false,resetArm=0;
-var saved=load('remaining');
-if(saved!==null&&!isNaN(+saved)){remaining=Math.min(TOTAL,Math.max(0,+saved));started=remaining<TOTAL}
+var savedEnd=+load('endAt'),saved=load('remaining');
+if(savedEnd){started=true;remaining=Math.max(0,savedEnd-Date.now())}
+else if(saved!==null&&!isNaN(+saved)){remaining=Math.min(TOTAL,Math.max(0,+saved));started=remaining<TOTAL}
 function fmt(ms){var s=Math.ceil(ms/1000),m=Math.floor(s/60);s=s%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s}
 function paint(){
   clock.textContent=fmt(remaining);
@@ -81,37 +78,30 @@ function paint(){
   var cls=remaining<=0?'done':remaining<=Math.min(5*60000,TOTAL*.1)?'danger':remaining<=Math.min(10*60000,TOTAL*.2)?'warn':'';
   clock.className=cls;prog.className=(cls==='done'?'danger':cls);
   banner.style.display=remaining<=0?'block':'none';
-  document.title=(running||started?'['+fmt(remaining)+'] ':'')+TITLE;
+  document.title=(started?'['+fmt(remaining)+'] ':'')+TITLE;
+  mainEl.classList.toggle('waiting',!started);document.body.classList.toggle('waiting',!started);
+  $('#ready').style.display=started?'none':'';
 }
-function loop(){remaining=Math.max(0,endAt-Date.now());paint();store('remaining',String(remaining));if(remaining<=0)stop(true)}
-function stop(done){
-  running=false;clearInterval(tick);bPause.style.display='none';bStart.style.display='';
-  bStart.innerHTML=done?'&#9654; Start':'&#9654; Resume';
-  if(done){bStart.style.display='none';store('remaining','0')}
-}
+function loop(){remaining=Math.max(0,endAt-Date.now());paint();store('remaining',String(remaining));if(remaining<=0)stop()}
+function stop(){running=false;clearInterval(tick);store('endAt',null);store('remaining',String(remaining))}
+function run(){running=true;clearInterval(tick);tick=setInterval(loop,250);loop()}
 function start(){
-  if(remaining<=0)return;
-  if(!getName()){nameBox.classList.remove('err');void nameBox.offsetWidth;nameBox.classList.add('err');window.scrollTo(0,0);sName.focus();return}
   if(!load('attempt'))store('attempt',String(Date.now()));
   gstore('st_t'+T+'_'+S,'progress');
-  started=true;running=true;endAt=Date.now()+remaining;
-  bStart.style.display='none';bPause.style.display='';
-  clearInterval(tick);tick=setInterval(loop,250);loop();
+  started=true;endAt=Date.now()+remaining;store('endAt',String(endAt));run();window.scrollTo(0,0);
 }
-function pause(){remaining=Math.max(0,endAt-Date.now());store('remaining',String(remaining));stop(false);paint()}
 function reset(){
-  if(Date.now()-resetArm>3000){resetArm=Date.now();bReset.textContent='Sure? Click again';setTimeout(function(){bReset.innerHTML='&#8635; Reset'},3000);return}
+  if(Date.now()-resetArm>3000){resetArm=Date.now();bReset.textContent='Sure? Click again';setTimeout(function(){bReset.innerHTML='&#8635; Start again'},3000);return}
   resetArm=0;clearInterval(tick);running=false;started=false;remaining=TOTAL;
   ids.forEach(function(id){store('a_'+id,null);setVal(id,'')});$$('textarea').forEach(updWC);
   players.forEach(function(p){p.reset()});
-  ['remaining','attempt','sent'].forEach(function(k){store(k,null)});
+  ['remaining','endAt','attempt','sent'].forEach(function(k){store(k,null)});
   try{localStorage.removeItem('a2key_st_t'+T+'_'+S)}catch(e){}
   var r=$('#result');r.style.display='none';r.innerHTML='';
-  bReset.innerHTML='&#8635; Reset';bPause.style.display='none';bStart.style.display='';bStart.innerHTML='&#9654; Start';paint();window.scrollTo(0,0);
+  bReset.innerHTML='&#8635; Start again';paint();window.scrollTo(0,0);
 }
-bStart.addEventListener('click',start);bPause.addEventListener('click',pause);bReset.addEventListener('click',reset);
-if(started&&remaining>0)bStart.innerHTML='&#9654; Resume';
-if(remaining<=0&&started)bStart.style.display='none';
+bReady.addEventListener('click',start);bReset.addEventListener('click',reset);
+if(savedEnd&&remaining>0){endAt=savedEnd;run()}else if(savedEnd){stop()}
 paint();
 
 /* ---------- answers ---------- */
@@ -174,7 +164,7 @@ function table(title,list){
   return h+'</table>';
 }
 function finish(){
-  if(running)pause();
+  if(running){remaining=Math.max(0,endAt-Date.now());stop();paint()}
   var rwIds=ids.filter(function(id){return /^RW/.test(id)&&!isWriting(id)}),lIds=ids.filter(function(id){return /^L/.test(id)});
   var wIds=ids.filter(isWriting);
   var rwS=rwIds.filter(isRight).length,lS=lIds.filter(isRight).length,score=rwS+lS,max=rwIds.length+lIds.length;
