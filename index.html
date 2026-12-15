@@ -23,6 +23,9 @@
  </div>
  <div id="chooser" style="display:none">
  <div class="hello" id="hello"></div>
+ <div class="examcard" id="examcard"><div><h2>&#128221; Take a test</h2><p>Listening (30 min) then Reading &amp; Writing (60 min). Your teacher gives you the test code.</p></div>
+  <div class="go"><input id="code" type="number" inputmode="numeric" min="1" placeholder="Test code"><button id="bCode">Start &rarr;</button></div><p class="msg" id="codeMsg"></p></div>
+ <h2 class="sec">&#128218; Practice</h2>
  <div class="tests" id="tests"></div>
  <div class="howto">
   <h3>How it works</h3>
@@ -30,7 +33,7 @@
    <li><b>Full test</b> &ndash; Reading &amp; Writing and Listening together (90 minutes).</li>
    <li><b>Reading &amp; Writing</b> &ndash; Parts 1&ndash;7 (60 minutes). <b>Listening</b> &ndash; Parts 1&ndash;5 (30 minutes).</li>
    <li><b>Speaking</b> &ndash; the examiner&rsquo;s questions are read aloud; record your answers and listen back. Recordings stay on your device.</li>
-   <li><b>One part</b> &ndash; open &ldquo;Practise one part&rdquo; on a test card for a short practice.</li>
+   <li><b>One part</b> &ndash; open &ldquo;Practise one part&rdquo; on a test card for a 7-minute practice.</li>
    <li>Your answers are saved on this device. When you finish, you see your score and the correct answers.</li>
   </ul>
  </div>
@@ -40,6 +43,7 @@
 </main>
 <footer>Practice material from <i>A2 Key for Schools Trainer 1</i> (Cambridge University Press), Tests 3&ndash;6. For classroom use.</footer>
 <script src="config.js"></script>
+<script src="tests/exams.js"></script>
 <script src="assets/qrcode.js"></script>
 <script>
 (function(){
@@ -72,9 +76,15 @@ function go(){
   gs('name',n);gs('class',c);
   if(params.next&&/^t=\d+&s=\w+$/.test(params.next)){location.href='test.html?'+params.next;return}
   if(params.next&&/^speaking\.html\?t=\d+(&p=[12])?$/.test(params.next)){location.href=params.next;return}
+  if(params.next&&/^exam\.html\?code=\d+$/.test(params.next)){location.href=params.next;return}
   showChooser();window.scrollTo(0,0);
 }
 $('bGo').onclick=go;
+/* ----- test code ----- */
+function goCode(){var c=parseInt($('code').value,10),ex=window.KET_EXAMS||{};
+  if(!ex[c]){$('codeMsg').textContent='Please type the test code your teacher gave you.';$('code').focus();return}
+  location.href='exam.html?code='+c}
+$('bCode').onclick=goCode;$('code').addEventListener('keydown',function(e){if(e.key==='Enter')goCode()});
 sName.addEventListener('keydown',function(e){if(e.key==='Enter')go()});
 sClass.addEventListener('keydown',function(e){if(e.key==='Enter')go()});
 if(clean(gl('name')).length>=2&&clean(gl('class'))&&!params.change)showChooser();else showWelcome();

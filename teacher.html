@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A2 Key – Teacher: test audio</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.tt{max-width:900px;margin:0 auto}
+.tt select{font:inherit;padding:9px 12px;border:2px solid var(--navy);border-radius:8px;font-size:18px}
+.tt table{border-collapse:collapse;width:100%;background:#fff;margin-top:10px}
+.tt th,.tt td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.tt th{background:var(--sky)}
+.tt tr.on td{background:#fff8e6;font-weight:700}
+.trk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+.trk b{color:var(--navy)}
+.trk audio{width:100%;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="hero"><div class="hero-in"><h1>Teacher &ndash; test audio</h1><p>Choose the test code you gave your class, then play the Listening audio in order.</p></div></div>
+<main class="tt">
+ <div class="intro">
+  <label for="sel"><b>Test code:</b></label> <select id="sel"></select>
+  <p id="info"></p>
+  <div id="tracks"></div>
+  <p class="hint">Each recording already repeats itself (students hear everything twice), like the real exam. Students press <b>Start the test</b> before you play Part 1. Their Listening time is 30 minutes.</p>
+ </div>
+ <h3>All test codes</h3>
+ <table id="all"><tr><th>Test code</th><th>Listening from</th><th>Book CD tracks</th><th>Reading &amp; Writing from</th></tr></table>
+</main>
+<script src="tests/exams.js"></script>
+<script>
+(function(){
+var EX=window.KET_EXAMS,TR=window.KET_TRACKS,sel=document.getElementById('sel'),codes=Object.keys(EX).map(Number).sort(function(a,b){return a-b});
+function src(t,p){return 'audio/test'+t+'-part'+p+(t===3?'.mp3':'.m4a')}
+codes.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent='Test code '+c;sel.appendChild(o);
+  var e=EX[c],r=document.getElementById('all').insertRow(-1);r.id='row'+c;
+  r.innerHTML='<td>'+c+'</td><td>Practice test '+e.l+'</td><td>'+TR[e.l]+'&ndash;'+(TR[e.l]+4)+'</td><td>Practice test '+e.rw+'</td>'});
+function show(){var c=+sel.value,e=EX[c],h='';
+  document.getElementById('info').innerHTML='Listening: <b>Practice test '+e.l+'</b> (book CD tracks '+TR[e.l]+'&ndash;'+(TR[e.l]+4)+') &middot; Reading &amp; Writing: <b>Practice test '+e.rw+'</b>';
+  for(var p=1;p<=5;p++)h+='<div class="trk"><b>Listening Part '+p+'</b> &middot; Track '+(TR[e.l]+p-1)+'<audio controls preload="none" src="'+src(e.l,p)+'"></audio></div>';
+  document.getElementById('tracks').innerHTML=h;
+  codes.forEach(function(x){document.getElementById('row'+x).className=x===c?'on':''});
+  history.replaceState(null,'','?code='+c)}
+var m=/code=(\d+)/.exec(location.search);if(m&&EX[m[1]])sel.value=m[1];
+sel.onchange=show;show();
+document.addEventListener('play',function(ev){Array.prototype.forEach.call(document.querySelectorAll('audio'),function(a){if(a!==ev.target)a.pause()})},true);
+})();
+</script>
+</body>
+</html>

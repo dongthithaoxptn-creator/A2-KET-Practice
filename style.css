@@ -307,3 +307,26 @@ body.waiting #bReset{display:none}
 .sendbox #bSend{background:var(--teal);color:#fff;border:0;border-radius:12px;padding:13px 28px;font:700 18px inherit;cursor:pointer}
 .sendbox #bSend:disabled{opacity:.6;cursor:wait}
 .sendbox .send{margin-top:10px}
+/* test (exam) mode */
+.exparts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.expart{border:1.5px solid var(--line);border-left:6px solid var(--navy);border-radius:10px;padding:10px 14px;background:#fff}
+.expart.l{border-left-color:var(--teal)}
+.expart b{display:block;color:var(--navy);font-size:17px}.expart span{color:var(--mute);font-size:14.5px}
+.lnote{display:flex;gap:12px;align-items:center;background:#fff8e6;border:1.5px dashed var(--amber);border-radius:12px;padding:12px 16px;margin-bottom:12px}
+.lnote b{display:block;color:var(--navy)}.lnote span:not(.ico){color:var(--ink);font-size:15px}
+#lDone .hint,#rwDone .hint{margin-top:10px}
+.bandbox{display:flex;align-items:center;gap:18px;border-radius:14px;padding:14px 20px;margin:6px 0 14px;color:#fff}
+.bandbox .pct{font-size:44px;font-weight:800;line-height:1}
+.bandbox .bname{font-size:24px;font-weight:800}.bandbox .bsub{opacity:.92}
+.bandbox.fail{background:var(--red)}.bandbox.narrow{background:var(--amber)}.bandbox.pass{background:var(--green)}.bandbox.merit{background:linear-gradient(90deg,#0e6b45,#1f9d57)}
+.bands{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.examcard{background:#fff;border:2px solid var(--navy);border-radius:16px;padding:16px 20px;margin:14px 0 6px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.examcard h2{margin:0;color:var(--navy);font-size:22px}
+.examcard p{margin:2px 0 0;color:var(--mute)}
+.examcard .go{display:flex;gap:8px;margin-left:auto}
+.examcard input{font:inherit;width:120px;padding:9px 12px;border:2px solid var(--navy);border-radius:8px}
+.examcard button{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:700 16px inherit;cursor:pointer}
+.examcard .msg{flex-basis:100%;color:var(--red);font-weight:600;margin:0}
+.examcard .st{font-size:13px}
+h2.sec{color:var(--navy);margin:22px 0 4px;font-size:20px}
+@media(max-width:720px){.exparts{grid-template-columns:1fr}.examcard .go{margin-left:0}}
