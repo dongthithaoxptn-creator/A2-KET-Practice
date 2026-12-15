@@ -4,48 +4,134 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>A2 Key – Teacher: test audio</title>
+<title>A2 Key – Teacher page</title>
 <link rel="stylesheet" href="assets/style.css">
 <style>
-.tt{max-width:900px;margin:0 auto}
-.tt select{font:inherit;padding:9px 12px;border:2px solid var(--navy);border-radius:8px;font-size:18px}
+.tt{max-width:960px;margin:0 auto}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.pick select{font:inherit;padding:9px 12px;border:2px solid var(--navy);border-radius:8px;font-size:18px}
+.tabs{display:flex;gap:8px;margin:16px 0 0}
+.tabs button{font:700 16px inherit;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:10px 10px 0 0;padding:9px 18px;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff}
+.panel{background:#fff;border:1px solid var(--line);border-radius:0 14px 14px 14px;padding:18px 22px;margin-bottom:22px}
 .tt table{border-collapse:collapse;width:100%;background:#fff;margin-top:10px}
 .tt th,.tt td{border:1px solid var(--line);padding:6px 10px;text-align:left}
 .tt th{background:var(--sky)}
 .tt tr.on td{background:#fff8e6;font-weight:700}
-.trk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+.trk{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
 .trk b{color:var(--navy)}
 .trk audio{width:100%;margin-top:6px}
+.sp h3{margin:22px 0 4px;color:#fff;background:linear-gradient(90deg,var(--navy),#1d4f80);padding:9px 14px;border-radius:10px;font-size:18px}
+.sp h3 small{font-weight:400;opacity:.85}
+.sp h4{margin:16px 0 6px;color:var(--navy)}
+.sp .do{color:var(--mute);font-style:italic;margin:6px 0}
+.sp ol,.sp ul{margin:4px 0;padding-left:24px}
+.sp li{margin:5px 0;line-height:1.45}
+.sp .to{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px;background:var(--sky);color:var(--navy);vertical-align:1px}
+.sp .to.b{background:#fdeaea;color:#a12a2a}
+.sp .bk{display:block;color:var(--mute);font-size:14.5px}
+.sp .bk:before{content:"Back-up: "}
+.sp .ext{background:#fff8e6;border-left:4px solid var(--amber);border-radius:6px;padding:8px 12px;margin:8px 0}
+.sp .say{font-weight:600}
+.sp .pics{text-align:center;margin:10px 0}
+.sp .pics img{max-width:100%;border:1px solid var(--line);border-radius:10px;cursor:zoom-in}
+.sp .bigbtn{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:700 16px inherit;cursor:pointer}
+#picOv{display:none;position:fixed;inset:0;background:#fff;z-index:99;align-items:center;justify-content:center;flex-direction:column;cursor:zoom-out;padding:16px}
+#picOv.on{display:flex}
+#picOv img{max-width:100%;max-height:82vh}
+#picOv p{font-size:24px;font-weight:700;color:var(--navy);text-align:center;margin:0 0 12px}
+#picOv small{color:var(--mute);margin-top:10px}
+@media print{.tabs,.pick select,.bigbtn,#trackPanel{display:none!important}.panel{border:0}}
 </style>
 </head>
 <body>
-<div class="hero"><div class="hero-in"><h1>Teacher &ndash; test audio</h1><p>Choose the test code you gave your class, then play the Listening audio in order.</p></div></div>
+<div class="hero"><div class="hero-in"><h1>Teacher page</h1><p>Choose the test code you gave your class. Play the Listening audio, then do the Speaking test with your students.</p></div></div>
 <main class="tt">
  <div class="intro">
-  <label for="sel"><b>Test code:</b></label> <select id="sel"></select>
-  <p id="info"></p>
-  <div id="tracks"></div>
-  <p class="hint">Each recording already repeats itself (students hear everything twice), like the real exam. Students press <b>Start the test</b> before you play Part 1. Their Listening time is 30 minutes.</p>
+  <div class="pick"><label for="sel"><b>Test code:</b></label> <select id="sel"></select><span id="info"></span></div>
+  <div class="tabs"><button id="tL" class="on">&#127911; Listening audio</button><button id="tS">&#127908; Speaking test</button></div>
+  <div class="panel" id="trackPanel">
+   <div id="tracks"></div>
+   <p class="hint">Each recording already repeats itself (students hear everything twice), like the real exam. Students press <b>Start the test</b> just before you play Part 1. Their Listening time is 30 minutes, so play the parts one after another.</p>
+  </div>
+  <div class="panel sp" id="spPanel" style="display:none"></div>
  </div>
  <h3>All test codes</h3>
- <table id="all"><tr><th>Test code</th><th>Listening from</th><th>Book CD tracks</th><th>Reading &amp; Writing from</th></tr></table>
+ <table id="all"><tr><th>Test code</th><th>Listening from</th><th>Book CD tracks</th><th>Reading &amp; Writing from</th><th>Speaking from</th></tr></table>
 </main>
+<div id="picOv"><p id="picQ"></p><img id="picImg" alt="Speaking Part 2 pictures"><small>Click anywhere to close</small></div>
 <script src="tests/exams.js"></script>
+<script src="tests/speaking.js"></script>
 <script>
 (function(){
-var EX=window.KET_EXAMS,TR=window.KET_TRACKS,sel=document.getElementById('sel'),codes=Object.keys(EX).map(Number).sort(function(a,b){return a-b});
+var EX=window.KET_EXAMS,TR=window.KET_TRACKS,SP=window.KET_SPEAKING||{},sel=document.getElementById('sel');
+var codes=Object.keys(EX).map(Number).sort(function(a,b){return a-b});
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function src(t,p){return 'audio/test'+t+'-part'+p+(t===3?'.mp3':'.m4a')}
+function to(c){return '<span class="to'+(c==='B'?' b':'')+'">'+(c==='both'?'Each candidate':'Candidate '+c)+'</span>'}
+function lc(t){return t.charAt(0).toLowerCase()+t.slice(1)}
 codes.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent='Test code '+c;sel.appendChild(o);
   var e=EX[c],r=document.getElementById('all').insertRow(-1);r.id='row'+c;
-  r.innerHTML='<td>'+c+'</td><td>Practice test '+e.l+'</td><td>'+TR[e.l]+'&ndash;'+(TR[e.l]+4)+'</td><td>Practice test '+e.rw+'</td>'});
+  r.innerHTML='<td>'+c+'</td><td>Practice test '+e.l+'</td><td>'+TR[e.l]+'&ndash;'+(TR[e.l]+4)+'</td><td>Practice test '+e.rw+'</td><td>'+(e.sp?'Practice test '+e.sp:'&ndash;')+'</td>'});
+
+/* ---- the full speaking test (examiner script, as in the book) ---- */
+function speaking(n){
+  var d=SP[n];if(!d)return '<p>No speaking test for this code.</p>';
+  var p1=d.p1,p2=d.p2,h='<p><b>Speaking test from Practice test '+n+'</b> &middot; 8&ndash;10 minutes &middot; two candidates (A and B). With one student, ask that student all the questions.</p>';
+  /* Part 1 Phase 1 */
+  h+='<h3>Part 1 &middot; Phase 1 <small>&middot; personal questions &middot; about 1 minute</small></h3>'
+   +'<p class="do">Ask each candidate in turn.</p><ol>'+p1.intro.map(function(q){return '<li>'+to('both')+esc(q[0])+(q[1]?'<span class="bk">'+esc(q[1])+'</span>':'')+'</li>'}).join('')+'</ol>';
+  /* Part 1 Phase 2 */
+  h+='<h3>Part 1 &middot; Phase 2 <small>&middot; two topics &middot; 2&ndash;3 minutes</small></h3>';
+  p1.topics.forEach(function(tp,ti){
+    var first=ti===0?'A':'B',second=ti===0?'B':'A';
+    h+='<h4>Topic '+(ti+1)+': '+esc(tp.title)+'</h4><p class="say">Now, let&rsquo;s talk about '+esc(lc(tp.title))+'.</p><ol>';
+    tp.qs.forEach(function(q,i){h+='<li>'+to(i<2?first:second)+esc(q[0])+'<span class="bk">'+esc(q[1])+'</span></li>'});
+    h+='</ol><div class="ext">'+to(first)+'<b>Now, '+esc(lc(tp.ext[0]))+'</b> <span class="do">(extended response &ndash; at least 3 things)</span><ul>'
+     +tp.ext[1].map(function(b){return '<li><span class="bk">'+esc(b)+'</span></li>'}).join('')+'</ul></div>';
+  });
+  /* Part 2 Phase 1 */
+  h+='<h3>Part 2 &middot; Phase 1 <small>&middot; talking together about the pictures &middot; 3&ndash;4 minutes</small></h3>'
+   +'<p class="say">Now, in this part of the test you are going to talk together.</p>'
+   +'<p class="do">Show the pictures to both candidates.</p>'
+   +'<div class="pics"><img id="spImg" src="img/test'+n+'/sp2.png" alt="Speaking Part 2 pictures"><br><button class="bigbtn" id="bPics">&#128444; Show pictures full-screen</button></div>'
+   +'<p class="say">'+esc(p2.pics)+'<br>'+esc(p2.task)+' I&rsquo;ll say that again.<br>'+esc(p2.task)+'<br>All right? Now, talk together.</p>'
+   +'<p class="do">Allow a minimum of 1 minute (maximum of 2 minutes) before moving on to the following questions.</p>'
+   +'<h4>Optional prompts <small>&ndash; ask each candidate at least one, then &ldquo;Why? / Why not?&rdquo; or &ldquo;What do you think?&rdquo;</small></h4><ul>'
+   +p2.prompts.map(function(q){return '<li>'+esc(q)+'</li>'}).join('')+'</ul>'
+   +'<ol><li>'+to('A')+'So, Candidate A, '+esc(lc(p2.best))+'</li><li>'+to('B')+'And you, Candidate B, '+esc(lc(p2.best))+'</li></ol>'
+   +'<p class="say">Thank you. (Can I have the pictures, please?)</p>';
+  /* Part 2 Phase 2 */
+  var q1=p2.more[0],q2=p2.more[1];
+  h+='<h3>Part 2 &middot; Phase 2 <small>&middot; follow-up questions &middot; up to 2 minutes</small></h3><ol>'
+   +'<li>'+to('B')+'Now, '+esc(lc(q1))+'</li><li>'+to('A')+'And what about you, Candidate A? <span class="bk">('+esc(q1)+')</span></li>'
+   +'<li>'+to('A')+esc(q2)+'</li><li>'+to('B')+'And you, Candidate B? <span class="bk">('+esc(q2)+')</span></li></ol>'
+   +'<p class="say">Thank you. That is the end of the test.</p>';
+  return h;
+}
+
+var tab='L';
+function setTab(t){tab=t;document.getElementById('tL').className=t==='L'?'on':'';document.getElementById('tS').className=t==='S'?'on':'';
+  document.getElementById('trackPanel').style.display=t==='L'?'':'none';document.getElementById('spPanel').style.display=t==='S'?'':'none';
+  Array.prototype.forEach.call(document.querySelectorAll('audio'),function(a){if(t!=='L')a.pause()})}
+document.getElementById('tL').onclick=function(){setTab('L')};
+document.getElementById('tS').onclick=function(){setTab('S')};
+
 function show(){var c=+sel.value,e=EX[c],h='';
-  document.getElementById('info').innerHTML='Listening: <b>Practice test '+e.l+'</b> (book CD tracks '+TR[e.l]+'&ndash;'+(TR[e.l]+4)+') &middot; Reading &amp; Writing: <b>Practice test '+e.rw+'</b>';
+  document.getElementById('info').innerHTML='Listening: <b>Practice test '+e.l+'</b> (tracks '+TR[e.l]+'&ndash;'+(TR[e.l]+4)+') &middot; R&amp;W: <b>Practice test '+e.rw+'</b> &middot; Speaking: <b>Practice test '+e.sp+'</b>';
   for(var p=1;p<=5;p++)h+='<div class="trk"><b>Listening Part '+p+'</b> &middot; Track '+(TR[e.l]+p-1)+'<audio controls preload="none" src="'+src(e.l,p)+'"></audio></div>';
   document.getElementById('tracks').innerHTML=h;
+  document.getElementById('spPanel').innerHTML=speaking(e.sp);
+  var ov=document.getElementById('picOv'),open=function(){document.getElementById('picImg').src='img/test'+e.sp+'/sp2.png';document.getElementById('picQ').textContent=SP[e.sp]?SP[e.sp].p2.task:'';ov.classList.add('on')};
+  var b=document.getElementById('bPics');if(b){b.onclick=open;document.getElementById('spImg').onclick=open}
   codes.forEach(function(x){document.getElementById('row'+x).className=x===c?'on':''});
-  history.replaceState(null,'','?code='+c)}
+  history.replaceState(null,'','?code='+c+(tab==='S'?'&tab=speaking':''))}
+document.getElementById('picOv').onclick=function(){this.classList.remove('on')};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('picOv').classList.remove('on')});
 var m=/code=(\d+)/.exec(location.search);if(m&&EX[m[1]])sel.value=m[1];
+if(/tab=speaking/.test(location.search))setTab('S');
 sel.onchange=show;show();
+document.getElementById('tS').addEventListener('click',show);document.getElementById('tL').addEventListener('click',show);
 document.addEventListener('play',function(ev){Array.prototype.forEach.call(document.querySelectorAll('audio'),function(a){if(a!==ev.target)a.pause()})},true);
 })();
 </script>
