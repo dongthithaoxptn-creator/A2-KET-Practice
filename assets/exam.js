@@ -146,7 +146,6 @@ if(PHASE==='listen'||PHASE==='rw')run();
 else if(PHASE==='done'){clock.textContent='Done';results()}
 
 /* ---------- result ---------- */
-function band(p){return p>=85?['Pass with Merit','merit']:p>=70?['Pass','pass']:p>=65?['Narrow fail','narrow']:['Fail','fail']}
 function lbl(id){return id.replace('RW','R&W ').replace(/^L(\d)/,'Listening $1')}
 function table(title,list){
   var h='<h3>'+title+'</h3><table><tr><th>Q</th><th>Your answer</th><th>Correct answer</th></tr>';
@@ -157,15 +156,14 @@ function table(title,list){
 function results(){
   var lIds=ids.filter(function(id){return /^L/.test(id)}),rwIds=ids.filter(function(id){return /^RW/.test(id)&&!isWriting(id)}),wIds=ids.filter(isWriting);
   var lS=lIds.filter(isRight).length,rwS=rwIds.filter(isRight).length,score=lS+rwS,max=lIds.length+rwIds.length;
-  var pct=max?Math.round(score/max*100):0,b=band(pct);
+  var pct=max?Math.round(score/max*100):0;
   var lUsed=fmt(+load('lUsed')||0),rwUsed=fmt(+load('rwUsed')||0);
   var when=new Date(+load('attempt')||Date.now()).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
   var h='<h2>Your test result</h2>'
-   +'<div class="bandbox '+b[1]+'"><div class="pct">'+pct+'%</div><div><div class="bname">'+b[0]+'</div><div class="bsub">'+score+' out of '+max+' correct</div></div></div>'
+   +'<div class="bandbox score"><div class="pct">'+pct+'%</div><div><div class="bname">'+score+' out of '+max+' correct</div><div class="bsub">Listening and Reading. Your teacher will mark your Writing and Speaking.</div></div></div>'
    +'<div class="rhead"><div><span>Name</span><br><b>'+escH(NAME)+' ('+escH(CLASS)+')</b></div><div><span>Test code</span><br><b>'+CODE+'</b></div>'
    +'<div><span>Listening</span><br><b>'+lS+' / '+lIds.length+'</b></div><div><span>Reading &amp; Writing</span><br><b>'+rwS+' / '+rwIds.length+'</b></div>'
    +'<div><span>Date</span><br><b>'+when+'</b></div></div>'
-   +'<p class="bands">Fail: below 65% &middot; Narrow fail: 65&ndash;69% &middot; Pass: 70&ndash;84% &middot; Pass with Merit: 85&ndash;100%</p>'
    +'<div id="sendBox"></div>'
    +'<div class="rbtns"><button id="bPrint">Print / Save as PDF</button></div>'
    +'<div class="rcols"><div>'+table('Listening 1&ndash;25',lIds)+'</div><div>'+table('Reading &amp; Writing 1&ndash;30',rwIds)+'</div></div>';
@@ -180,7 +178,7 @@ function results(){
   var box=$('#sendBox');
   if(!CFG.sheetUrl){box.innerHTML='<div class="shot">&#128248; Please take a screenshot of this result and send it to your teacher.</div>';return}
   var data={type:'exam',timestamp:new Date(+load('attempt')||Date.now()).toISOString(),name:NAME,className:CLASS,code:CODE,
-    rwFrom:'Practice test '+EX.rw,lFrom:'Practice test '+EX.l,score:score,max:max,percent:pct,band:b[0],
+    rwFrom:'Practice test '+EX.rw,lFrom:'Practice test '+EX.l,score:score,max:max,percent:pct,
     listeningScore:lS+'/'+lIds.length,rwScore:rwS+'/'+rwIds.length,lUsed:lUsed,rwUsed:rwUsed,
     wrong:lIds.concat(rwIds).filter(function(id){return !isRight(id)}).map(lbl).join(', '),
     q31:getVal('RW31'),q31words:countWords(getVal('RW31')),q32:getVal('RW32'),q32words:countWords(getVal('RW32')),answers:{}};

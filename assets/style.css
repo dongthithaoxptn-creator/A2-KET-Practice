@@ -318,7 +318,7 @@ body.waiting #bReset{display:none}
 .bandbox{display:flex;align-items:center;gap:18px;border-radius:14px;padding:14px 20px;margin:6px 0 14px;color:#fff}
 .bandbox .pct{font-size:44px;font-weight:800;line-height:1}
 .bandbox .bname{font-size:24px;font-weight:800}.bandbox .bsub{opacity:.92}
-.bandbox.fail{background:var(--red)}.bandbox.narrow{background:var(--amber)}.bandbox.pass{background:var(--green)}.bandbox.merit{background:linear-gradient(90deg,#0e6b45,#1f9d57)}
+.bandbox.score{background:var(--navy)}.bandbox.fail{background:var(--red)}.bandbox.narrow{background:var(--amber)}.bandbox.pass{background:var(--green)}.bandbox.merit{background:linear-gradient(90deg,#0e6b45,#1f9d57)}
 .bands{color:var(--mute);font-size:14px;margin:4px 0 10px}
 .examcard{background:#fff;border:2px solid var(--navy);border-radius:16px;padding:16px 20px;margin:14px 0 6px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
 .examcard h2{margin:0;color:var(--navy);font-size:22px}
