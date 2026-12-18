@@ -45,8 +45,8 @@
  <div class="howto">
   <h3>How it works</h3>
   <ul>
-   <li><b>Full test</b> &ndash; Reading &amp; Writing and Listening together (90 minutes).</li>
-   <li><b>Reading &amp; Writing</b> &ndash; Parts 1&ndash;7 (60 minutes). <b>Listening</b> &ndash; Parts 1&ndash;5 (30 minutes).</li>
+   <li><b>Full test</b> &ndash; Reading &amp; Writing and Listening together (95 minutes).</li>
+   <li><b>Reading &amp; Writing</b> &ndash; Parts 1&ndash;7 (60 minutes). <b>Listening</b> &ndash; Parts 1&ndash;5 (35 minutes).</li>
    <li><b>Speaking</b> &ndash; the examiner&rsquo;s questions are read aloud; record your answers and listen back. Recordings stay on your device.</li>
    <li><b>One part</b> &ndash; open &ldquo;Practise one part&rdquo; on a test card for a 7-minute practice.</li>
    <li>Your answers are saved on this device. When you finish, you see your score and the correct answers.</li>
@@ -138,7 +138,7 @@ var parts=[['rw1','R&amp;W 1'],['rw2','R&amp;W 2'],['rw3','R&amp;W 3'],['rw4','R
 function cards(list){return list.map(function(t){
   var u=function(s){return 'test.html?t='+t+'&amp;s='+s};
   return '<div class="tcard"><h2>'+(window.KET_NAME?KET_NAME(t):'Test '+t)+'<small>Practice test</small></h2><div class="tb">'
-   +'<a class="big full" href="'+u('full')+'"><span class="ic">&#9733;</span><div><b>Full test</b><span>R&amp;W + Listening &middot; 90 min</span></div>'+badge(t,'full')+'</a>'
+   +'<a class="big full" href="'+u('full')+'"><span class="ic">&#9733;</span><div><b>Full test</b><span>R&amp;W + Listening &middot; 95 min</span></div>'+badge(t,'full')+'</a>'
    +'<a class="big" href="'+u('rw')+'"><span class="ic">&#128214;</span><div><b>Reading &amp; Writing</b><span>Parts 1&ndash;7 &middot; 60 min</span></div>'+badge(t,'rw')+'</a>'
    +'<a class="big listen" href="'+u('listen')+'"><span class="ic">&#127911;</span><div><b>Listening</b><span>Parts 1&ndash;5 &middot; 35 min</span></div>'+badge(t,'listen')+'</a>'
    +'<a class="big speak" href="speaking.html?t='+t+'"><span class="ic">&#127908;</span><div><b>Speaking</b><span>Parts 1&ndash;2 &middot; record &amp; listen back</span></div>'+badge(t,'speak')+'</a>'
