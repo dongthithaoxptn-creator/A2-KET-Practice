@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>A2 Key – Teacher page</title>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=3">
 <style>
 .tt{max-width:960px;margin:0 auto}
 .pick{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
@@ -38,6 +38,8 @@
 .sp .bigbtn{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:700 16px inherit;cursor:pointer}
 #picOv{display:none;position:fixed;inset:0;background:#fff;z-index:99;align-items:center;justify-content:center;flex-direction:column;cursor:zoom-out;padding:16px}
 #picOv.on{display:flex}
+.wholebtn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:10px;border:2px solid var(--navy);color:var(--navy);background:#fff;font-weight:700;text-decoration:none;margin-left:auto}
+.wholebtn:hover{background:var(--sky)}
 #picOv img{max-width:100%;max-height:82vh}
 #picOv p{font-size:24px;font-weight:700;color:var(--navy);text-align:center;margin:0 0 12px}
 #picOv small{color:var(--mute);margin-top:10px}
@@ -49,7 +51,7 @@
 <main class="tt">
  <div class="intro">
   <div class="pick"><label for="sel"><b>Test code:</b></label> <select id="sel"></select><span id="info"></span></div>
-  <div class="tabs"><button id="tL" class="on">&#127911; Listening audio</button><button id="tS">&#127908; Speaking test</button></div>
+  <div class="tabs"><button id="tL" class="on">&#127911; Listening audio</button><button id="tS">&#127908; Speaking test</button><a class="wholebtn" id="bWhole" href="preview.html" target="_blank">&#128196; See the whole test (with answers)</a></div>
   <div class="panel" id="trackPanel">
    <div id="tracks"></div>
    <p class="hint">Each recording already repeats itself (students hear everything twice), like the real exam. Students press <b>Start the test</b> just before you play Part 1. Their Listening time is 30 minutes, so play the parts one after another.</p>
@@ -60,7 +62,7 @@
  <table id="all"><tr><th>Test code</th><th>Listening from</th><th>CD tracks</th><th>Reading &amp; Writing from</th><th>Speaking from</th></tr></table>
 </main>
 <div id="picOv"><p id="picQ"></p><img id="picImg" alt="Speaking Part 2 pictures"><small>Click anywhere to close</small></div>
-<script src="tests/exams.js"></script>
+<script src="tests/exams.js?v=3"></script>
 <script src="tests/speaking.js"></script>
 <script>
 (function(){
@@ -124,6 +126,7 @@ function show(){var c=+sel.value,e=EX[c],h='';
   document.getElementById('info').innerHTML='Listening: <b>'+TN(e.l)+'</b> (tracks '+trks(e.l)+') &middot; R&amp;W: <b>'+TN(e.rw)+'</b> &middot; Speaking: <b>'+TN(e.sp)+'</b>';
   for(var p=1;p<=5;p++)h+='<div class="trk"><b>Listening Part '+p+'</b> &middot; '+(e.l>=15?'':e.l>=7?'Ready CD track ':'Track ')+trk(e.l,p)+'<audio controls preload="none" src="'+src(e.l,p)+'"></audio></div>';
   document.getElementById('tracks').innerHTML=h;
+  document.getElementById('bWhole').href='preview.html?code='+c;
   document.getElementById('spPanel').innerHTML=speaking(e.sp);
   var ov=document.getElementById('picOv'),open=function(){document.getElementById('picImg').src='img/test'+e.sp+'/sp2.png';document.getElementById('picQ').textContent=SP[e.sp]?SP[e.sp].p2.task:'';ov.classList.add('on')};
   var b=document.getElementById('bPics');if(b){b.onclick=open;document.getElementById('spImg').onclick=open}
