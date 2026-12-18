@@ -1,27 +1,30 @@
 /* Teacher: the whole test for one test code (preview.html?code=N).
    Shows Listening Parts 1-5 (with the audio) and Reading & Writing Parts 1-7 exactly as students see them,
-   with the correct answers marked. No timer, nothing is saved or sent to the sheet. */
+   with the correct answers marked. No timer, nothing is saved or sent to the sheet.
+   Only for teachers: the answers and the keys to the encrypted test come from the Google Sheet script (teacher password). */
 (function(){
 'use strict';
-var EXAMS=window.KET_EXAMS||{},TN=window.KET_TNAME||function(t){return 'Test '+t};
+var TN=function(t){return 'Test '+t};
 function $(s,r){return (r||document).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
 function escH(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-var m=/[?&]code=(\d+)/.exec(location.search),CODE=m?+m[1]:0,EX=EXAMS[CODE],app=$('#app');
-if(!EX){app.innerHTML='<main><div class="intro"><h1>Test code not found</h1><p><a href="teacher.html">&larr; Teacher page</a></p></div></main>';return}
+var m=/[?&]code=(\d+)/.exec(location.search),CODE=m?+m[1]:0,EX=null,app=$('#app');
+function stop(msg){app.innerHTML='<main><div class="intro"><h1>'+msg+'</h1><p><a href="teacher.html">&larr; Teacher page</a></p></div></main>'}
+var PW='';try{PW=localStorage.getItem('a2key_tpw')||''}catch(e){}
+if(!PW){stop('Please log in on the teacher page first.');return}
+KETLOCK.call({type:'teacher',action:'whole',code:CODE,pw:PW}).then(function(r){
+  if(!r||!r.ok){stop(r&&r.msg==='code'?'Test code not found':r&&r.msg==='pw'?'Please log in on the teacher page again.':'Something went wrong. Please try again.');return}
+  EX={l:r.l,rw:r.rw,sp:r.sp};TN=function(t){return (r.names||{})[t]||'Test '+t};
+  return Promise.all([KETLOCK.open(r.l,r.kl),KETLOCK.open(r.rw,r.krw)]).then(function(t){
+    var ANS={};
+    Object.keys(r.ansL).forEach(function(k){if(/^L\d/.test(k))ANS[k]=r.ansL[k]});
+    Object.keys(r.ansRW).forEach(function(k){if(/^RW/.test(k))ANS[k]=r.ansRW[k]});
+    init(t[0],t[1],ANS,r.samples||{});
+  });
+}).catch(function(){stop('Could not open the test. Check your internet and try again.')});
 
-function loadTest(n,cb){window.KET_TEST=null;var s=document.createElement('script');s.src='tests/test'+n+'.js';
-  s.onload=function(){cb(window.KET_TEST)};s.onerror=function(){cb(null)};document.head.appendChild(s)}
-loadTest(EX.l,function(LT){loadTest(EX.rw,function(RT){
-  if(!LT||!RT){app.innerHTML='<div class="loading">Sorry, this test could not be loaded. <a href="teacher.html">Back</a></div>';return}
-  init(LT,RT);
-})});
-
-function init(LT,RT){
-var RWP=['rw1','rw2','rw3','rw4','rw5','rw6','rw7'],LP=['l1','l2','l3','l4','l5'],ANS={};
-Object.keys(LT.answers).forEach(function(k){if(/^L\d/.test(k))ANS[k]=LT.answers[k]});
-Object.keys(RT.answers).forEach(function(k){if(/^RW/.test(k))ANS[k]=RT.answers[k]});
-var SAMPLES=RT.samples||{};
+function init(LT,RT,ANS,SAMPLES){
+var RWP=['rw1','rw2','rw3','rw4','rw5','rw6','rw7'],LP=['l1','l2','l3','l4','l5'];
 document.title='Test code '+CODE+' – whole test (teacher)';
 app.innerHTML='<main class="pv" id="pv">'
  +'<div class="pv-top"><p><a href="teacher.html?code='+CODE+'">&larr; Teacher page</a></p>'

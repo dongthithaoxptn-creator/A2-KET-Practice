@@ -430,3 +430,8 @@ p.backln{margin:14px 0 0}p.backln a{color:var(--teal);font-weight:600;text-decor
 .pv.noans .akey,.pv.noans .sample-wrap{display:none}
 .pv audio{width:100%;margin:6px 0 10px}
 @media print{.pv-top .tg,.pv-top a{display:none}.part{break-inside:auto}}
+
+/* Test box: code + PIN */
+.examcard #pin{width:100px;letter-spacing:2px}
+.examcard .msg{color:var(--red)}
+@media(max-width:520px){.examcard .go{flex-wrap:wrap}.examcard #code,.examcard #pin{width:calc(50% - 4px)}.examcard .go button{width:100%}}

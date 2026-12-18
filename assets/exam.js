@@ -1,36 +1,31 @@
 /* A2 Key for Schools – TEST (exam) mode.
    exam.html?code=N  — Listening first (30 min, the teacher plays the audio), then Reading & Writing (60 min).
-   Each test code takes Reading & Writing from one practice test and Listening from another (see tests/exams.js). */
+   The test code is locked: the student types the code + PIN on the home page, the Google Sheet script checks them
+   and gives the keys to open the encrypted test (tests/locked/tN.dat). The script also marks the test, so no answers are here. */
 (function(){
 'use strict';
-var CFG=window.KET_CONFIG||{},EXAMS=window.KET_EXAMS||{},TRACKS=window.KET_TRACKS||{};
+var CFG=window.KET_CONFIG||{},TRACKS=window.KET_TRACKS||{};
 var L_MIN=30,RW_MIN=60,L_MS=L_MIN*60000,RW_MS=RW_MIN*60000;
 function $(s,r){return (r||document).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
 function escH(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 var qs={};location.search.replace(/^\?/,'').split('&').forEach(function(kv){var p=kv.split('=');if(p[0])qs[decodeURIComponent(p[0])]=decodeURIComponent(p[1]||'')});
-var CODE=parseInt(qs.code,10),EX=EXAMS[CODE];
+var CODE=parseInt(qs.code,10),SES=null;
+try{SES=JSON.parse(localStorage.getItem('a2key_exs'+CODE)||'null')}catch(e){}
 var app=$('#app');
-if(!EX){app.innerHTML='<main><div class="intro"><h1>Test code not found</h1><p>Please check the test code your teacher gave you.</p><p><a href="index.html">&larr; Back</a></p></div></main>';return}
+if(!SES||!SES.token){location.replace('index.html#test');return}
 function gl(k){try{return (localStorage.getItem('a2key_'+k)||'').replace(/\s+/g,' ').trim()}catch(e){return ''}}
 if(!gl('name')||!gl('class')){location.replace('index.html?next='+encodeURIComponent('exam.html?code='+CODE));return}
 
-/* load the Listening test, then the Reading & Writing test */
-function loadTest(n,cb){window.KET_TEST=null;var s=document.createElement('script');s.src='tests/test'+n+'.js';
-  s.onload=function(){cb(window.KET_TEST)};s.onerror=function(){cb(null)};document.head.appendChild(s)}
-loadTest(EX.l,function(LT){loadTest(EX.rw,function(RT){
-  if(!LT||!RT){app.innerHTML='<div class="loading">Sorry, this test could not be loaded. <a href="index.html">Back</a></div>';return}
-  init(LT,RT);
-})});
+/* open the Listening test and the Reading & Writing test */
+Promise.all([KETLOCK.open(SES.l,SES.kl),KETLOCK.open(SES.rw,SES.krw)]).then(function(t){init(t[0],t[1])})
+  .catch(function(){app.innerHTML='<div class="loading">Sorry, this test could not be opened. <a href="index.html#test">Back</a></div>'});
 
 function init(LT,RT){
-var KEY='a2key_exam'+CODE+'_';
+var KEY='a2key_ex_'+SES.token+'_';
 function store(k,v){try{if(v===null)localStorage.removeItem(KEY+k);else localStorage.setItem(KEY+k,v)}catch(e){}}
 function load(k){try{return localStorage.getItem(KEY+k)}catch(e){return null}}
 var RWP=['rw1','rw2','rw3','rw4','rw5','rw6','rw7'],LP=['l1','l2','l3','l4','l5'];
-var ANSWERS={};
-Object.keys(RT.answers).forEach(function(k){if(/^RW/.test(k))ANSWERS[k]=RT.answers[k]});
-Object.keys(LT.answers).forEach(function(k){if(/^L\d/.test(k))ANSWERS[k]=LT.answers[k]});
 var NAME=gl('name'),CLASS=gl('class'),TITLE='A2 Key for Schools – Test code '+CODE;
 function navOf(list){return list.map(function(p){return '<a'+(p[0]==='l'?' class="l"':'')+' href="#'+p+'">'+(p[0]==='l'?'Listening '+p.slice(1):'R&amp;W '+p.slice(2))+'</a>'}).join('')}
 
@@ -46,7 +41,7 @@ app.innerHTML='<div id="bar"><div class="bar-in"><div class="brand"><a class="ho
  +'<li>The 30-minute countdown starts when you press <b>Start the test</b>.</li>'
  +'<li>When you finish the Listening, press <b>I&rsquo;ve finished my Listening part</b>. When the 30 minutes are over, Reading &amp; Writing starts by itself. You cannot go back to the Listening.</li>'
  +'<li>Reading &amp; Writing has 60 minutes. You can press <b>Submit my test</b> before the time is up. When the time is up, your test is submitted by itself.</li>'
- +'<li>At the end you see your score and the correct answers.'+(CFG.sheetUrl?' Your result is sent to your teacher.':'')+'</li></ul>'
+ +'<li>At the end your test is sent to your teacher and you see your score.</li></ul>'
  +'<div class="ready"><button id="bStartTest">&#9654; Start the test</button><p>Wait until your teacher tells you to start.</p></div></div>'
  +'<div id="lWrap">'+LP.map(function(p){return LT.parts[p]}).join('\n')
  +'<div class="finish" id="lDone"><button id="bLDone">&#10004; I&rsquo;ve finished my Listening part &rarr;</button><p class="hint">Then Reading &amp; Writing starts (60 minutes). You cannot come back to the Listening.</p></div></div>'
@@ -56,7 +51,7 @@ app.innerHTML='<div id="bar"><div class="bar-in"><div class="brand"><a class="ho
 document.title=TITLE;
 
 /* no audio for students: the teacher plays it */
-$$('#lWrap .part').forEach(function(sec,i){var pl=$('.player',sec);if(!pl)return;var tr=TRACKS[EX.l];
+$$('#lWrap .part').forEach(function(sec,i){var pl=$('.player',sec);if(!pl)return;var tr=TRACKS[SES.l];
   var d=document.createElement('div');d.className='lnote';
   d.innerHTML='<span class="ico">&#128226;</span><div><b>Listening Part '+(i+1)+' audio'+(tr?' &middot; Track '+(tr.length?tr[i]:tr+i):'')+'</b><span>Listen to the audio your teacher plays. You will hear it twice.</span></div>';
   pl.parentNode.replaceChild(d,pl)});
@@ -68,9 +63,7 @@ function getVal(id){var els=$$('[name="'+id+'"]');if(!els.length)return '';
   if(els[0].type==='radio'){var c=els.filter(function(e){return e.checked})[0];return c?c.value:''}
   return els[0].value.replace(/\s+/g,' ').trim()}
 function setVal(id,v){$$('[name="'+id+'"]').forEach(function(e){if(e.type==='radio')e.checked=(e.value===v);else e.value=v})}
-function norm(t){return String(t).toLowerCase().replace(/[‘’`]/g,"'").replace(/[£\s]/g,'').replace(/\.$/,'')}
 function isWriting(id){return id==='RW31'||id==='RW32'}
-function isRight(id){var k=ANSWERS[id];if(k===undefined)return false;var v=norm(getVal(id));return v!==''&&k.split('|').some(function(x){return norm(x)===v})}
 function countWords(t){t=t.trim();return t?t.split(/\s+/).length:0}
 function updWC(ta){var box=ta.parentNode.querySelector('.wc');if(!box)return;var w=countWords(ta.value);box.querySelector('.cnt').textContent=w;box.className='wc'+(w>=+ta.dataset.min?' ok':'')}
 ids.forEach(function(id){var v=load('a_'+id);if(v!==null)setVal(id,v)});
@@ -145,54 +138,48 @@ show();
 if(PHASE==='listen'||PHASE==='rw')run();
 else if(PHASE==='done'){clock.textContent='Done';results()}
 
-/* ---------- result ---------- */
-function lbl(id){return id.replace('RW','R&W ').replace(/^L(\d)/,'Listening $1')}
-function table(title,list){
-  var h='<h3>'+title+'</h3><table><tr><th>Q</th><th>Your answer</th><th>Correct answer</th></tr>';
-  list.forEach(function(id){var n=id.replace(/^\D+/,''),v=getVal(id),k=ANSWERS[id]||'';
-    h+='<tr class="'+(isRight(id)?'good':'bad')+'"><td>'+n+'</td><td>'+(v?escH(v):'<span class="un">not answered</span>')+(isRight(id)?' &#10003;':' &#10007;')+'</td><td>'+escH(k.split('|')[0])+'</td></tr>'});
-  return h+'</table>';
-}
+/* ---------- result: the Google Sheet script marks the test and sends back the score ---------- */
 function results(){
   var lIds=ids.filter(function(id){return /^L/.test(id)}),rwIds=ids.filter(function(id){return /^RW/.test(id)&&!isWriting(id)}),wIds=ids.filter(isWriting);
-  var lS=lIds.filter(isRight).length,rwS=rwIds.filter(isRight).length,score=lS+rwS,max=lIds.length+rwIds.length;
-  var pct=max?Math.round(score/max*100):0;
   var lUsed=fmt(+load('lUsed')||0),rwUsed=fmt(+load('rwUsed')||0);
   var when=new Date(+load('attempt')||Date.now()).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-  var h='<h2>Your test result</h2>'
-   +'<div class="bandbox score"><div class="pct">'+pct+'%</div><div><div class="bname">'+score+' out of '+max+' correct</div><div class="bsub">Listening and Reading. Your teacher will mark your Writing and Speaking.</div></div></div>'
+  var h='<h2>Your test result</h2><div id="scoreBox"></div>'
    +'<div class="rhead"><div><span>Name</span><br><b>'+escH(NAME)+' ('+escH(CLASS)+')</b></div><div><span>Test code</span><br><b>'+CODE+'</b></div>'
-   +'<div><span>Listening</span><br><b>'+lS+' / '+lIds.length+'</b></div><div><span>Reading &amp; Writing</span><br><b>'+rwS+' / '+rwIds.length+'</b></div>'
+   +'<div><span>Listening time</span><br><b>'+lUsed+'</b></div><div><span>Reading &amp; Writing time</span><br><b>'+rwUsed+'</b></div>'
    +'<div><span>Date</span><br><b>'+when+'</b></div></div>'
    +'<div id="sendBox"></div>'
-   +'<div class="rbtns"><button id="bPrint">Print / Save as PDF</button></div>'
-   +'<div class="rcols"><div>'+table('Listening 1&ndash;25',lIds)+'</div><div>'+table('Reading &amp; Writing 1&ndash;30',rwIds)+'</div></div>';
+   +'<div class="rbtns"><button id="bPrint">Print / Save as PDF</button></div>';
   if(wIds.length){
-    h+='<h3>Writing</h3>';
+    h+='<h3>Your writing</h3>';
     wIds.forEach(function(id){var v=getVal(id);h+='<p><b>Q'+id.slice(2)+' '+(id==='RW31'?'email':'story')+'</b> ('+countWords(v)+' words):<br>'+(v?escH(v).replace(/\n/g,'<br>'):'<span class="un">not answered</span>')+'</p>'});
-    h+='<p class="hint">Your writing (Questions 31 and 32) is marked by your teacher. It is not included in the score above.</p>';
+    h+='<p class="hint">Your writing (Questions 31 and 32) is marked by your teacher. It is not included in the score.</p>';
   }
   var r=$('#result');r.innerHTML=h;r.style.display='block';
-  try{localStorage.setItem('a2key_st_exam'+CODE,'done:'+pct+'%')}catch(e){}
   $('#bPrint').onclick=function(){window.print()};
-  var box=$('#sendBox');
-  if(!CFG.sheetUrl){box.innerHTML='<div class="shot">&#128248; Please take a screenshot of this result and send it to your teacher.</div>';return}
-  var data={type:'exam',timestamp:new Date(+load('attempt')||Date.now()).toISOString(),name:NAME,className:CLASS,code:CODE,
-    rwFrom:(window.KET_TNAME?KET_TNAME(EX.rw):'Practice test '+EX.rw),lFrom:(window.KET_TNAME?KET_TNAME(EX.l):'Practice test '+EX.l),score:score,max:max,percent:pct,
-    listeningScore:lS+'/'+lIds.length,rwScore:rwS+'/'+rwIds.length,lUsed:lUsed,rwUsed:rwUsed,
-    wrong:lIds.concat(rwIds).filter(function(id){return !isRight(id)}).map(lbl).join(', '),
-    q31:getVal('RW31'),q31words:countWords(getVal('RW31')),q32:getVal('RW32'),q32words:countWords(getVal('RW32')),answers:{}};
-  lIds.concat(rwIds).forEach(function(id){data.answers[id]=(getVal(id)||'-')+(isRight(id)?' ✓':' ✗')});
-  var attempt=load('attempt')||'x';
-  function send(){
-    box.innerHTML='<div class="send wait">&#8987; Sending your result to your teacher&hellip;</div>';
-    fetch(CFG.sheetUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})
-      .then(function(res){return res.json()}).then(function(j){if(!j||!j.ok)throw new Error('not saved');
-        store('sent',attempt);box.innerHTML='<div class="send ok">&#10003; Your result has been sent to your teacher.</div>'})
-      .catch(function(){box.innerHTML='<div class="send err">&#9888; Could not send your result (check your internet). <button id="bResend">Try again</button></div>';$('#bResend').onclick=send});
+  var box=$('#sendBox'),sb=$('#scoreBox');
+  function showScore(j){
+    sb.innerHTML='<div class="bandbox score"><div class="pct">'+j.percent+'%</div><div><div class="bname">'+j.score+' out of '+j.max+' correct</div>'
+      +'<div class="bsub">Listening '+j.lS+' / '+j.lMax+' &middot; Reading '+j.rwS+' / '+j.rwMax+'. Your teacher will mark your Writing and Speaking.</div></div></div>';
+    box.innerHTML='<div class="send ok">&#10003; Your test has been sent to your teacher.</div>';
+    try{localStorage.setItem('a2key_st_exam'+CODE,'done:'+j.percent+'%')}catch(e){}
   }
-  if(load('sent')===attempt)box.innerHTML='<div class="send ok">&#10003; Your result has been sent to your teacher.</div>';
-  else send();
+  var saved=null;try{saved=JSON.parse(load('res')||'null')}catch(e){}
+  if(saved&&saved.ok){showScore(saved);return}
+  var data={type:'submit',token:SES.token,timestamp:new Date(+load('attempt')||Date.now()).toISOString(),name:NAME,className:CLASS,
+    lUsed:lUsed,rwUsed:rwUsed,q31:getVal('RW31'),q31words:countWords(getVal('RW31')),q32:getVal('RW32'),q32words:countWords(getVal('RW32')),answers:{}};
+  lIds.concat(rwIds).forEach(function(id){data.answers[id]=getVal(id)});
+  function send(){
+    box.innerHTML='<div class="send wait">&#8987; Sending your test to your teacher&hellip; Please do not close this page.</div>';
+    KETLOCK.call(data,4).then(function(j){
+      if(!j||!j.ok){var e=new Error(j&&j.msg||'not saved');e.msg=j&&j.msg;throw e}
+      store('res',JSON.stringify(j));showScore(j);
+    }).catch(function(err){
+      box.innerHTML=err&&err.msg==='session'
+        ?'<div class="send err">&#9888; Your test could not be sent because it was started too long ago. Please show this page to your teacher.</div>'
+        :'<div class="send err">&#9888; Could not send your test (check your internet). Your answers are saved on this device. <button id="bResend">Try again</button></div>';
+      var b=$('#bResend');if(b)b.onclick=send});
+  }
+  send();
 }
 }
 })();
