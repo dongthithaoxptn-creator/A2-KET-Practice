@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 var CFG=window.KET_CONFIG||{},TRACKS=window.KET_TRACKS||{};
-var L_MIN=30,RW_MIN=60,L_MS=L_MIN*60000,RW_MS=RW_MIN*60000;
+var L_MIN=35,RW_MIN=60,L_MS=L_MIN*60000,RW_MS=RW_MIN*60000;
 function $(s,r){return (r||document).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
 function escH(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
@@ -36,10 +36,10 @@ app.innerHTML='<div id="bar"><div class="bar-in"><div class="brand"><a class="ho
  +'<div id="banner"></div></div><main>'
  +'<div class="intro" id="intro"><h1>A2 Key for Schools &ndash; Test <span class="mode">Test code '+CODE+'</span></h1>'
  +'<div class="student">&#128100; <span>Student: <b>'+escH(NAME)+'</b> &middot; Class: <b>'+escH(CLASS)+'</b></span><a href="index.html?change=1">Not you? Change</a></div>'
- +'<div class="exparts"><div class="expart l"><b>1. Listening</b><span>Parts 1&ndash;5 &middot; Questions 1&ndash;25 &middot; 30 minutes</span></div><div class="expart"><b>2. Reading &amp; Writing</b><span>Parts 1&ndash;7 &middot; Questions 1&ndash;32 &middot; 60 minutes</span></div></div>'
+ +'<div class="exparts"><div class="expart l"><b>1. Listening</b><span>Parts 1&ndash;5 &middot; Questions 1&ndash;25 &middot; 35 minutes</span></div><div class="expart"><b>2. Reading &amp; Writing</b><span>Parts 1&ndash;7 &middot; Questions 1&ndash;32 &middot; 60 minutes</span></div></div>'
  +'<ul><li><b>Listening comes first.</b> Your teacher plays the audio for the whole class &ndash; listen carefully. There is no audio on your screen.</li>'
- +'<li>The 30-minute countdown starts when you press <b>Start the test</b>.</li>'
- +'<li>When you finish the Listening, press <b>I&rsquo;ve finished my Listening part</b>. When the 30 minutes are over, Reading &amp; Writing starts by itself. You cannot go back to the Listening.</li>'
+ +'<li>The 35-minute countdown starts when you press <b>Start the test</b>.</li>'
+ +'<li>When you finish the Listening, press <b>I&rsquo;ve finished my Listening part</b>. When the 35 minutes are over, Reading &amp; Writing starts by itself. You cannot go back to the Listening.</li>'
  +'<li>Reading &amp; Writing has 60 minutes. You can press <b>Submit my test</b> before the time is up. When the time is up, your test is submitted by itself.</li>'
  +'<li>At the end your test is sent to your teacher and you see your score.</li></ul>'
  +'<div class="ready"><button id="bStartTest">&#9654; Start the test</button><p>Wait until your teacher tells you to start.</p></div></div>'
