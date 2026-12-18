@@ -402,3 +402,15 @@ h2.sec small{font-size:13.5px;font-weight:500;color:var(--mute);margin-left:6px}
 .trrow .exb{background:var(--sky);color:var(--navy)}.trrow .exb:hover{background:#d6e8f7}
 .trrow.l .exb{background:#d7f0ee;color:#0b6f6b}.trrow.s .exb{background:#fdeedd;color:#8a4b00}
 .trrow a i{font-style:normal;color:var(--green);font-weight:800}
+
+/* Home: Practice or Test */
+.choice2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0 10px}
+.pick{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:24px 24px 22px;text-decoration:none;color:var(--ink);transition:transform .12s,box-shadow .12s,border-color .12s}
+.pick:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.08)}
+.pick .ic{font-size:42px;line-height:1}
+.pick b{font-size:26px}
+.pick span:last-child{color:var(--mute);font-size:15.5px}
+.pick.prac{border-color:var(--teal)}.pick.prac b{color:var(--teal)}
+.pick.exam{border-color:var(--navy)}.pick.exam b{color:var(--navy)}
+p.backln{margin:14px 0 0}p.backln a{color:var(--teal);font-weight:600;text-decoration:none}
+@media(max-width:640px){.choice2{grid-template-columns:1fr}}

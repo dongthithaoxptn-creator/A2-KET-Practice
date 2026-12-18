@@ -4,13 +4,13 @@
 'use strict';
 var DATA=window.KET_SPEAKING||{};
 var q={};location.search.replace(/^\?/,'').split('&').forEach(function(kv){var p=kv.split('=');if(p[0])q[decodeURIComponent(p[0])]=decodeURIComponent(p[1]||'')});
-var T=+q.t,P=q.p==='1'?[1]:q.p==='2'?[2]:[1,2],D=DATA[T];
+var T=+q.t,P=q.p==='1'?[1]:q.p==='2'?[2]:[1,2],D=(window.KET_PRACTICE&&KET_PRACTICE().indexOf(T)>=0)?DATA[T]:null;
 var app=document.getElementById('app');
 function $(s){return app.querySelector(s)}
 function escH(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function gl(k){try{return (localStorage.getItem('a2key_'+k)||'').replace(/\s+/g,' ').trim()}catch(e){return ''}}
 function gs(k,v){try{localStorage.setItem('a2key_'+k,v)}catch(e){}}
-if(!D){app.innerHTML='<main><div class="intro"><h1>Speaking practice not found</h1><p><a href="index.html">&larr; Back to all tests</a></p></div></main>';return}
+if(!D){app.innerHTML='<main><div class="intro"><h1>Speaking practice not found</h1><p><a href="index.html#practice">&larr; Back to all tests</a></p></div></main>';return}
 var KEY=P.length===2?'speak':'sp'+P[0],CFG=window.KET_CONFIG||{},SEND=!!CFG.sheetUrl;
 if(!gl('name')||!gl('class')){location.replace('index.html?next='+encodeURIComponent('speaking.html?t='+T+(P.length===1?'&p='+P[0]:'')));return}
 
@@ -40,7 +40,7 @@ var PHRASES='<div class="phrases"><b>Useful words:</b> I like … because … &m
 var label=P.length===2?'Speaking':'Speaking Part '+P[0];
 var TN=(window.KET_NAME||function(t){return 'Test '+t})(T);
 document.title='A2 Key for Schools – '+TN+' – '+label;
-app.innerHTML='<div id="bar"><div class="bar-in"><div class="brand"><a class="home-link" href="index.html">&larr; All tests</a><b>A2 Key for Schools &middot; '+TN+' &middot; '+label+'</b><small>Student: '+escH(gl('name'))+' ('+escH(gl('class'))+')</small></div></div><div id="prog"><i></i></div></div>'
+app.innerHTML='<div id="bar"><div class="bar-in"><div class="brand"><a class="home-link" href="index.html#practice">&larr; All tests</a><b>A2 Key for Schools &middot; '+TN+' &middot; '+label+'</b><small>Student: '+escH(gl('name'))+' ('+escH(gl('class'))+')</small></div></div><div id="prog"><i></i></div></div>'
  +'<main id="sp"></main>';
 var main=$('#sp'),bar=$('#prog i');
 
@@ -142,7 +142,7 @@ function review(){
   });
   var nRec=recs.filter(Boolean).length;
   if(SEND&&nRec)h+='<div class="sendbox"><p>When you have ticked your self-check, send your recordings to your teacher.</p><button id="bSend">&#128228; Send to my teacher</button><div class="send" id="sendMsg" style="display:none"></div></div>';
-  h+='<div class="finish rbtns"><button id="redo">&#8635; Practise again</button> <a class="btnlink" href="index.html">&larr; Back to all tests</a></div>';
+  h+='<div class="finish rbtns"><button id="redo">&#8635; Practise again</button> <a class="btnlink" href="index.html#practice">&larr; Back to all tests</a></div>';
   main.innerHTML=h;window.scrollTo({top:0,behavior:'instant'});
   gs('st_t'+T+'_'+KEY,'done:practised');
   $('#redo').onclick=function(){if(SEND&&nRec&&!sent&&!confirm('You have not sent your recordings to your teacher. Start again anyway?'))return;recs.forEach(function(r){if(r)URL.revokeObjectURL(r.url)});recs=new Array(N);sent=false;show(0)};

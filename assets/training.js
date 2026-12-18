@@ -6,6 +6,8 @@
 'use strict';
 var qs={};location.search.replace(/^\?/,'').split('&').forEach(function(kv){var p=kv.split('=');if(p[0])qs[decodeURIComponent(p[0])]=decodeURIComponent(p[1]||'')});
 var T=parseInt(qs.t,10)||1,P=qs.p||'rw1';
+/* Trainer tests are now used for the Test codes, so the training pages are switched off */
+if((window.KET_CONFIG&&KET_CONFIG.training||[]).indexOf(T)<0){location.replace('index.html');return}
 var ORDER=['rw1','rw2','rw3','rw4','rw5','rw6','rw7','l1','l2','l3','l4','l5','s1','s2'];
 var NAMES={rw1:'Reading and Writing Part 1',rw2:'Reading and Writing Part 2',rw3:'Reading and Writing Part 3',rw4:'Reading and Writing Part 4',
   rw5:'Reading and Writing Part 5',rw6:'Reading and Writing Part 6',rw7:'Reading and Writing Part 7',l1:'Listening Part 1',l2:'Listening Part 2',

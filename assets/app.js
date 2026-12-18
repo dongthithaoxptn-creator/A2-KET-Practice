@@ -3,7 +3,7 @@
 (function(){
 "use strict";
 var CFG=window.KET_CONFIG||{};
-var TESTS=(CFG.tests||[3,4,5,6]).concat(CFG.training||[1,2]).concat(CFG.ready||[7,8,9,10,11,12,13,14]).concat(CFG.key1||[15,16,17,18],CFG.key2||[19,20,21,22],CFG.simply||[23,24,25,26,27,28,29,30],CFG.succeed||[31,32,33,34,35,36,37,38]);
+var TESTS=window.KET_PRACTICE?KET_PRACTICE():[];
 var PART_NAMES={rw1:'R&W 1',rw2:'R&W 2',rw3:'R&W 3',rw4:'R&W 4',rw5:'R&W 5',rw6:'R&W 6',rw7:'R&W 7',l1:'Listening 1',l2:'Listening 2',l3:'Listening 3',l4:'Listening 4',l5:'Listening 5'};
 var RW=['rw1','rw2','rw3','rw4','rw5','rw6','rw7'],LS=['l1','l2','l3','l4','l5'];
 var MODES={
@@ -24,7 +24,7 @@ var MODE=MODES[S];
 
 var sc=document.createElement('script');sc.src='tests/test'+T+'.js';
 sc.onload=function(){if(window.KET_TEST)init(window.KET_TEST);else fail()};sc.onerror=fail;document.head.appendChild(sc);
-function fail(){$('#app').innerHTML='<div class="loading">Sorry, this test could not be loaded. <a href="index.html">Back to all tests</a></div>'}
+function fail(){$('#app').innerHTML='<div class="loading">Sorry, this test could not be loaded. <a href="index.html#practice">Back to all tests</a></div>'}
 
 function init(TEST){
 if(!((localStorage.getItem('a2key_name')||'').trim()&&(localStorage.getItem('a2key_class')||'').trim())){location.replace('index.html?next='+encodeURIComponent('t='+T+'&s='+S));return}
@@ -40,7 +40,7 @@ function gload(k){try{return localStorage.getItem('a2key_'+k)}catch(e){return nu
 /* ---------- build the page ---------- */
 var hasL=MODE.parts.some(function(p){return p[0]==='l'}),hasW=MODE.parts.some(function(p){return p==='rw6'||p==='rw7'});
 var nav=MODE.parts.map(function(p){return '<a'+(p[0]==='l'?' class="l"':'')+' href="#'+p+'">'+PART_NAMES[p].replace('&','&amp;')+'</a>'}).join('');
-var h='<div id="bar"><div class="bar-in"><div class="brand"><a class="home-link" href="index.html">&larr; All tests</a><b>A2 Key for Schools &middot; '+TN+(S==='full'?'':' &middot; '+escH(MODE.label))+'</b><small id="who"></small></div>'
+var h='<div id="bar"><div class="bar-in"><div class="brand"><a class="home-link" href="index.html#practice">&larr; All tests</a><b>A2 Key for Schools &middot; '+TN+(S==='full'?'':' &middot; '+escH(MODE.label))+'</b><small id="who"></small></div>'
  +'<div id="clock" role="timer" aria-live="off">'+(MODE.min<10?'0':'')+MODE.min+':00</div>'
  +'<div class="btns"><button id="bReset">&#8635; Start again</button></div></div>'
  +'<div id="prog"><i></i></div><nav>'+nav+'<a href="#finish">Finish</a></nav>'
