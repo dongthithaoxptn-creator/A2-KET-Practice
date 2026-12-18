@@ -58,7 +58,7 @@ document.title=TITLE;
 /* no audio for students: the teacher plays it */
 $$('#lWrap .part').forEach(function(sec,i){var pl=$('.player',sec);if(!pl)return;var tr=TRACKS[EX.l];
   var d=document.createElement('div');d.className='lnote';
-  d.innerHTML='<span class="ico">&#128226;</span><div><b>Listening Part '+(i+1)+' audio'+(tr?' &middot; Track '+(tr+i):'')+'</b><span>Listen to the audio your teacher plays. You will hear it twice.</span></div>';
+  d.innerHTML='<span class="ico">&#128226;</span><div><b>Listening Part '+(i+1)+' audio'+(tr?' &middot; Track '+(tr.length?tr[i]:tr+i):'')+'</b><span>Listen to the audio your teacher plays. You will hear it twice.</span></div>';
   pl.parentNode.replaceChild(d,pl)});
 
 /* ---------- answers ---------- */
@@ -173,12 +173,12 @@ function results(){
     h+='<p class="hint">Your writing (Questions 31 and 32) is marked by your teacher. It is not included in the score above.</p>';
   }
   var r=$('#result');r.innerHTML=h;r.style.display='block';
-  try{localStorage.setItem('a2key_st_exam'+CODE,'done:'+pct+'% '+b[0])}catch(e){}
+  try{localStorage.setItem('a2key_st_exam'+CODE,'done:'+pct+'%')}catch(e){}
   $('#bPrint').onclick=function(){window.print()};
   var box=$('#sendBox');
   if(!CFG.sheetUrl){box.innerHTML='<div class="shot">&#128248; Please take a screenshot of this result and send it to your teacher.</div>';return}
   var data={type:'exam',timestamp:new Date(+load('attempt')||Date.now()).toISOString(),name:NAME,className:CLASS,code:CODE,
-    rwFrom:'Practice test '+EX.rw,lFrom:'Practice test '+EX.l,score:score,max:max,percent:pct,
+    rwFrom:(window.KET_TNAME?KET_TNAME(EX.rw):'Practice test '+EX.rw),lFrom:(window.KET_TNAME?KET_TNAME(EX.l):'Practice test '+EX.l),score:score,max:max,percent:pct,
     listeningScore:lS+'/'+lIds.length,rwScore:rwS+'/'+rwIds.length,lUsed:lUsed,rwUsed:rwUsed,
     wrong:lIds.concat(rwIds).filter(function(id){return !isRight(id)}).map(lbl).join(', '),
     q31:getVal('RW31'),q31words:countWords(getVal('RW31')),q32:getVal('RW32'),q32words:countWords(getVal('RW32')),answers:{}};

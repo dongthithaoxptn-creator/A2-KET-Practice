@@ -38,8 +38,9 @@ var PHRASES='<div class="phrases"><b>Useful words:</b> I like … because … &m
 
 /* ---------- page ---------- */
 var label=P.length===2?'Speaking':'Speaking Part '+P[0];
-document.title='A2 Key for Schools – Test '+T+' – '+label;
-app.innerHTML='<div id="bar"><div class="bar-in"><div class="brand"><a class="home-link" href="index.html">&larr; All tests</a><b>A2 Key for Schools &middot; Test '+T+' &middot; '+label+'</b><small>Student: '+escH(gl('name'))+' ('+escH(gl('class'))+')</small></div></div><div id="prog"><i></i></div></div>'
+var TN=(window.KET_NAME||function(t){return 'Test '+t})(T);
+document.title='A2 Key for Schools – '+TN+' – '+label;
+app.innerHTML='<div id="bar"><div class="bar-in"><div class="brand"><a class="home-link" href="index.html">&larr; All tests</a><b>A2 Key for Schools &middot; '+TN+' &middot; '+label+'</b><small>Student: '+escH(gl('name'))+' ('+escH(gl('class'))+')</small></div></div><div id="prog"><i></i></div></div>'
  +'<main id="sp"></main>';
 var main=$('#sp'),bar=$('#prog i');
 
@@ -63,7 +64,7 @@ function ext(){return /mp4/.test(mime)?'m4a':/ogg/.test(mime)?'ogg':'webm'}
 var hideText=false;
 function intro(){
   var parts=P.map(function(p){return p===1?'<li><b>Part 1</b> (3–4 min): the examiner asks you questions about yourself and two topics. Answer each question, and give longer answers to the “please tell me” questions.</li>':'<li><b>Part 2</b> (5–6 min): you look at some pictures and say what you like or don’t like, and why. Then you answer some more questions.</li>'}).join('');
-  main.innerHTML='<div class="intro"><h1>A2 Key for Schools &ndash; Test '+T+' <span class="mode">'+label+'</span></h1>'
+  main.innerHTML='<div class="intro"><h1>A2 Key for Schools &ndash; '+TN+' <span class="mode">'+label+'</span></h1>'
    +'<p>The examiner’s questions are read aloud. Press <b>Record</b> and answer, then listen to yourself at the end.</p>'
    +'<ul>'+parts+'<li>Find a quiet place. Headphones help you hear the questions.</li>'
    +''+(SEND?'<li>At the end, listen to yourself, then press <b>Send to my teacher</b>. Your teacher will hear your recordings.</li>':'<li>Your recordings stay on this device and are <b>not</b> sent to anyone. They disappear when you close the page, so you can download them at the end.</li>')+'</ul>'
@@ -160,7 +161,7 @@ function send(){
     ticks.push('Part '+p+' ('+done.length+'/'+CHECK[p].length+'): '+(done.length?done.join(' | '):'nothing ticked'))});
   var list=[];recs.forEach(function(r,i){if(r&&r.blob)list.push({i:i,blob:r.blob})});
   Promise.all(list.map(function(x){return b64(x.blob)})).then(function(data){
-    var payload={type:'speaking',timestamp:new Date().toISOString(),name:gl('name'),className:gl('class'),test:'Test '+T,section:label,
+    var payload={type:'speaking',timestamp:new Date().toISOString(),name:gl('name'),className:gl('class'),test:TN,section:label,
       total:N,selfCheck:ticks.join('\n'),
       recordings:list.map(function(x,k){return {q:x.i+1,part:steps[x.i].part,text:steps[x.i].text,mime:x.blob.type||mime,data:data[k]}})};
     return fetch(CFG.sheetUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
