@@ -7,9 +7,9 @@ var TESTS=window.KET_PRACTICE?KET_PRACTICE():[];
 var PART_NAMES={rw1:'R&W 1',rw2:'R&W 2',rw3:'R&W 3',rw4:'R&W 4',rw5:'R&W 5',rw6:'R&W 6',rw7:'R&W 7',l1:'Listening 1',l2:'Listening 2',l3:'Listening 3',l4:'Listening 4',l5:'Listening 5'};
 var RW=['rw1','rw2','rw3','rw4','rw5','rw6','rw7'],LS=['l1','l2','l3','l4','l5'];
 var MODES={
-  full:{label:'Full test',parts:RW.concat(LS),min:90,chips:['Reading &amp; Writing: Parts 1&ndash;7 (Q1&ndash;32)','Listening: Parts 1&ndash;5 (Q1&ndash;25)']},
+  full:{label:'Full test',parts:RW.concat(LS),min:95,chips:['Reading &amp; Writing: Parts 1&ndash;7 (Q1&ndash;32)','Listening: Parts 1&ndash;5 (Q1&ndash;25)']},
   rw:{label:'Reading & Writing',parts:RW,min:60,chips:['Reading &amp; Writing: Parts 1&ndash;7 (Q1&ndash;32)']},
-  listen:{label:'Listening',parts:LS,min:30,chips:['Listening: Parts 1&ndash;5 (Q1&ndash;25)']}
+  listen:{label:'Listening',parts:LS,min:35,chips:['Listening: Parts 1&ndash;5 (Q1&ndash;25)']}
 };
 var PART_MIN={rw1:7,rw2:7,rw3:7,rw4:7,rw5:7,rw6:7,rw7:7,l1:7,l2:7,l3:7,l4:7,l5:7};
 Object.keys(PART_MIN).forEach(function(p){MODES[p]={label:PART_NAMES[p].replace('R&W','Reading & Writing Part').replace('Listening','Listening Part'),parts:[p],min:PART_MIN[p],chips:[]}});
