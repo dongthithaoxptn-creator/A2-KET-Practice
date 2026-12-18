@@ -25,8 +25,18 @@
  <div class="hello" id="hello"></div>
  <div class="examcard" id="examcard"><div><h2>&#128221; Take a test</h2><p>Listening (30 min) then Reading &amp; Writing (60 min). Your teacher gives you the test code.</p></div>
   <div class="go"><input id="code" type="number" inputmode="numeric" min="1" placeholder="Test code"><button id="bCode">Start &rarr;</button></div><p class="msg" id="codeMsg"></p></div>
- <h2 class="sec">&#128218; Practice</h2>
+ <h2 class="sec">&#128216; Training + Exam Practice <small>Tests 1&ndash;2 &middot; exercises first, then the exam task</small></h2>
+ <div class="tests" id="trains"></div>
+ <h2 class="sec">&#128218; Practice tests <small>Tests 3&ndash;6</small></h2>
  <div class="tests" id="tests"></div>
+ <h2 class="sec">&#128215; Ready for A2 Key for Schools <small>Ready Tests 1&ndash;8 &middot; new book</small></h2>
+ <div class="tests" id="ready"></div>
+ <h2 class="sec">&#128213; A2 Key 1 &amp; 2 (Cambridge) <small>Key 1 Tests 1&ndash;4 &middot; Key 2 Tests 1&ndash;4</small></h2>
+ <div class="tests" id="key12"></div>
+ <h2 class="sec">&#128217; SiMPLY A2 Key <small>Simply Tests 1&ndash;8</small></h2>
+ <div class="tests" id="simply"></div>
+ <h2 class="sec">&#128210; Succeed in A2 Key <small>Succeed Tests 1&ndash;8</small></h2>
+ <div class="tests" id="succeed"></div>
  <div class="howto">
   <h3>How it works</h3>
   <ul>
@@ -41,7 +51,7 @@
  <div id="qrOv"><div><span id="qrBig"></span><p>Scan with your phone camera &middot; tap to close</p></div></div>
  <div class="join" id="join"><div class="qrbox empty" id="qrBox">QR code</div><div class="jt"><h3>&#128241; Open on your phone</h3><p>Open your phone camera and scan this QR code to open the tests.</p><p style="color:var(--mute);font-size:14px">Tip: tap the code to make it full-screen.</p><div class="url" id="qrUrl" style="display:none"></div></div></div>
 </main>
-<footer>Practice material from <i>A2 Key for Schools Trainer 1</i> (Cambridge University Press), Tests 3&ndash;6. For classroom use.</footer>
+<footer>Practice material from <i>A2 Key for Schools Trainer 1</i> (Cambridge University Press) <i>Ready for A2 Key for Schools</i> (ELI), <i>A2 Key 1 &amp; 2</i> (Cambridge), <i>SiMPLY A2 Key</i> and <i>Succeed in A2 Key</i>. For classroom use.</footer>
 <script src="config.js"></script>
 <script src="tests/exams.js"></script>
 <script src="assets/qrcode.js"></script>
@@ -77,6 +87,7 @@ function go(){
   if(params.next&&/^t=\d+&s=\w+$/.test(params.next)){location.href='test.html?'+params.next;return}
   if(params.next&&/^speaking\.html\?t=\d+(&p=[12])?$/.test(params.next)){location.href=params.next;return}
   if(params.next&&/^exam\.html\?code=\d+$/.test(params.next)){location.href=params.next;return}
+  if(params.next&&/^training\.html\?t=\d+&p=\w+$/.test(params.next)){location.href=params.next;return}
   showChooser();window.scrollTo(0,0);
 }
 $('bGo').onclick=go;
@@ -91,15 +102,37 @@ if(clean(gl('name')).length>=2&&clean(gl('class'))&&!params.change)showChooser()
 function st(t,s){try{return localStorage.getItem('a2key_st_t'+t+'_'+s)}catch(e){return null}}
 function badge(t,s){var v=st(t,s);if(!v)return '';if(v==='progress')return '<span class="st prog">in progress</span>';return '<span class="st done">&#10003; '+v.slice(5)+'</span>'}
 var parts=[['rw1','R&amp;W 1'],['rw2','R&amp;W 2'],['rw3','R&amp;W 3'],['rw4','R&amp;W 4'],['rw5','R&amp;W 5'],['rw6','R&amp;W 6'],['rw7','R&amp;W 7'],['l1','Listening 1'],['l2','Listening 2'],['l3','Listening 3'],['l4','Listening 4'],['l5','Listening 5']];
-document.getElementById('tests').innerHTML=TESTS.map(function(t){
+function cards(list){return list.map(function(t){
   var u=function(s){return 'test.html?t='+t+'&amp;s='+s};
-  return '<div class="tcard"><h2>Test '+t+'<small>Practice test</small></h2><div class="tb">'
+  return '<div class="tcard"><h2>'+(window.KET_NAME?KET_NAME(t):'Test '+t)+'<small>Practice test</small></h2><div class="tb">'
    +'<a class="big full" href="'+u('full')+'"><span class="ic">&#9733;</span><div><b>Full test</b><span>R&amp;W + Listening &middot; 90 min</span></div>'+badge(t,'full')+'</a>'
    +'<a class="big" href="'+u('rw')+'"><span class="ic">&#128214;</span><div><b>Reading &amp; Writing</b><span>Parts 1&ndash;7 &middot; 60 min</span></div>'+badge(t,'rw')+'</a>'
    +'<a class="big listen" href="'+u('listen')+'"><span class="ic">&#127911;</span><div><b>Listening</b><span>Parts 1&ndash;5 &middot; 30 min</span></div>'+badge(t,'listen')+'</a>'
    +'<a class="big speak" href="speaking.html?t='+t+'"><span class="ic">&#127908;</span><div><b>Speaking</b><span>Parts 1&ndash;2 &middot; record &amp; listen back</span></div>'+badge(t,'speak')+'</a>'
    +'<details><summary>Practise one part</summary><div class="pchips">'+parts.map(function(p){return '<a'+(p[0][0]==='l'?' class="l"':'')+' href="'+u(p[0])+'">'+p[1]+'</a>'}).join('')+'<a class="s" href="speaking.html?t='+t+'&amp;p=1">Speaking 1</a><a class="s" href="speaking.html?t='+t+'&amp;p=2">Speaking 2</a></div></details>'
    +'</div></div>';
+}).join('')}
+document.getElementById('tests').innerHTML=cards(TESTS);
+document.getElementById('ready').innerHTML=cards(CFG.ready||[7,8,9,10,11,12,13,14]);
+document.getElementById('key12').innerHTML=cards((CFG.key1||[15,16,17,18]).concat(CFG.key2||[19,20,21,22]));
+document.getElementById('simply').innerHTML=cards(CFG.simply||[23,24,25,26,27,28,29,30]);
+document.getElementById('succeed').innerHTML=cards(CFG.succeed||[31,32,33,34,35,36,37,38]);
+/* Tests 1-2: training exercises, then the exam practice part */
+var TRAIN=CFG.training||[1,2];
+var tparts=[['R&amp;W','rw',['rw1','rw2','rw3','rw4','rw5','rw6','rw7']],['Listening','l',['l1','l2','l3','l4','l5']],['Speaking','s',['s1','s2']]];
+function trSt(t,p){try{return !!localStorage.getItem('a2key_tr'+t+'_'+p)}catch(e){return false}}
+document.getElementById('trains').innerHTML=TRAIN.map(function(t){
+  var u=function(s){return 'test.html?t='+t+'&amp;s='+s};
+  var h='<div class="tcard train"><h2>Test '+t+'<small>Training + Exam Practice</small></h2><div class="tb">';
+  tparts.forEach(function(g){
+    h+='<div class="trgroup"><h3>'+g[0]+'</h3>'+g[2].map(function(p){
+      var n=p.replace(/\D/g,''),ex=p[0]==='s'?'speaking.html?t='+t+'&amp;p='+n:u(p);
+      return '<div class="trrow'+(p[0]==='l'?' l':p[0]==='s'?' s':'')+'"><span class="pn">Part '+n+'</span>'
+        +'<a class="trb" href="training.html?t='+t+'&amp;p='+p+'">&#128221; Training'+(trSt(t,p)?' <i>&#10003;</i>':'')+'</a>'
+        +'<a class="exb" href="'+ex+'">&#9201; Exam practice'+(p[0]!=='s'&&st(t,p)&&st(t,p)!=='progress'?' <i>&#10003;</i>':'')+'</a></div>'}).join('')+'</div>';
+  });
+  h+='<details><summary>Whole exam practice test</summary><div class="pchips"><a href="'+u('full')+'">Full test (90 min)</a><a href="'+u('rw')+'">Reading &amp; Writing (60 min)</a><a class="l" href="'+u('listen')+'">Listening (30 min)</a><a class="s" href="speaking.html?t='+t+'">Speaking</a></div></details>';
+  return h+'</div></div>';
 }).join('');
 /* QR code for this page */
 var box=document.getElementById('qrBox');

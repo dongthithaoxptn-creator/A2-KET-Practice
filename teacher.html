@@ -57,7 +57,7 @@
   <div class="panel sp" id="spPanel" style="display:none"></div>
  </div>
  <h3>All test codes</h3>
- <table id="all"><tr><th>Test code</th><th>Listening from</th><th>Book CD tracks</th><th>Reading &amp; Writing from</th><th>Speaking from</th></tr></table>
+ <table id="all"><tr><th>Test code</th><th>Listening from</th><th>CD tracks</th><th>Reading &amp; Writing from</th><th>Speaking from</th></tr></table>
 </main>
 <div id="picOv"><p id="picQ"></p><img id="picImg" alt="Speaking Part 2 pictures"><small>Click anywhere to close</small></div>
 <script src="tests/exams.js"></script>
@@ -68,16 +68,19 @@ var EX=window.KET_EXAMS,TR=window.KET_TRACKS,SP=window.KET_SPEAKING||{},sel=docu
 var codes=Object.keys(EX).map(Number).sort(function(a,b){return a-b});
 function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function src(t,p){return 'audio/test'+t+'-part'+p+(t===3?'.mp3':'.m4a')}
+function trk(t,p){var x=TR[t];return x&&x.length?x[p-1]:x+p-1}
+function trks(t){var x=TR[t];return (t>=15?'Part ':t>=7?'Ready CD ':'')+(x&&x.length?x.join(', '):x+'&ndash;'+(x+4))}
+var TN=window.KET_TNAME||function(t){return 'Practice test '+t};
 function to(c){return '<span class="to'+(c==='B'?' b':'')+'">'+(c==='both'?'Each candidate':'Candidate '+c)+'</span>'}
 function lc(t){return t.charAt(0).toLowerCase()+t.slice(1)}
 codes.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent='Test code '+c;sel.appendChild(o);
   var e=EX[c],r=document.getElementById('all').insertRow(-1);r.id='row'+c;
-  r.innerHTML='<td>'+c+'</td><td>Practice test '+e.l+'</td><td>'+TR[e.l]+'&ndash;'+(TR[e.l]+4)+'</td><td>Practice test '+e.rw+'</td><td>'+(e.sp?'Practice test '+e.sp:'&ndash;')+'</td>'});
+  r.innerHTML='<td>'+c+'</td><td>'+TN(e.l)+'</td><td>'+trks(e.l)+'</td><td>'+TN(e.rw)+'</td><td>'+(e.sp?TN(e.sp):'&ndash;')+'</td>'});
 
 /* ---- the full speaking test (examiner script, as in the book) ---- */
 function speaking(n){
   var d=SP[n];if(!d)return '<p>No speaking test for this code.</p>';
-  var p1=d.p1,p2=d.p2,h='<p><b>Speaking test from Practice test '+n+'</b> &middot; 8&ndash;10 minutes &middot; two candidates (A and B). With one student, ask that student all the questions.</p>';
+  var p1=d.p1,p2=d.p2,h='<p><b>Speaking test from '+TN(n)+'</b> &middot; 8&ndash;10 minutes &middot; two candidates (A and B). With one student, ask that student all the questions.</p>';
   /* Part 1 Phase 1 */
   h+='<h3>Part 1 &middot; Phase 1 <small>&middot; personal questions &middot; about 1 minute</small></h3>'
    +'<p class="do">Ask each candidate in turn.</p><ol>'+p1.intro.map(function(q){return '<li>'+to('both')+esc(q[0])+(q[1]?'<span class="bk">'+esc(q[1])+'</span>':'')+'</li>'}).join('')+'</ol>';
@@ -118,8 +121,8 @@ document.getElementById('tL').onclick=function(){setTab('L')};
 document.getElementById('tS').onclick=function(){setTab('S')};
 
 function show(){var c=+sel.value,e=EX[c],h='';
-  document.getElementById('info').innerHTML='Listening: <b>Practice test '+e.l+'</b> (tracks '+TR[e.l]+'&ndash;'+(TR[e.l]+4)+') &middot; R&amp;W: <b>Practice test '+e.rw+'</b> &middot; Speaking: <b>Practice test '+e.sp+'</b>';
-  for(var p=1;p<=5;p++)h+='<div class="trk"><b>Listening Part '+p+'</b> &middot; Track '+(TR[e.l]+p-1)+'<audio controls preload="none" src="'+src(e.l,p)+'"></audio></div>';
+  document.getElementById('info').innerHTML='Listening: <b>'+TN(e.l)+'</b> (tracks '+trks(e.l)+') &middot; R&amp;W: <b>'+TN(e.rw)+'</b> &middot; Speaking: <b>'+TN(e.sp)+'</b>';
+  for(var p=1;p<=5;p++)h+='<div class="trk"><b>Listening Part '+p+'</b> &middot; '+(e.l>=15?'':e.l>=7?'Ready CD track ':'Track ')+trk(e.l,p)+'<audio controls preload="none" src="'+src(e.l,p)+'"></audio></div>';
   document.getElementById('tracks').innerHTML=h;
   document.getElementById('spPanel').innerHTML=speaking(e.sp);
   var ov=document.getElementById('picOv'),open=function(){document.getElementById('picImg').src='img/test'+e.sp+'/sp2.png';document.getElementById('picQ').textContent=SP[e.sp]?SP[e.sp].p2.task:'';ov.classList.add('on')};

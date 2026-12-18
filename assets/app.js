@@ -3,7 +3,7 @@
 (function(){
 "use strict";
 var CFG=window.KET_CONFIG||{};
-var TESTS=CFG.tests||[3,4,5,6];
+var TESTS=(CFG.tests||[3,4,5,6]).concat(CFG.training||[1,2]).concat(CFG.ready||[7,8,9,10,11,12,13,14]).concat(CFG.key1||[15,16,17,18],CFG.key2||[19,20,21,22],CFG.simply||[23,24,25,26,27,28,29,30],CFG.succeed||[31,32,33,34,35,36,37,38]);
 var PART_NAMES={rw1:'R&W 1',rw2:'R&W 2',rw3:'R&W 3',rw4:'R&W 4',rw5:'R&W 5',rw6:'R&W 6',rw7:'R&W 7',l1:'Listening 1',l2:'Listening 2',l3:'Listening 3',l4:'Listening 4',l5:'Listening 5'};
 var RW=['rw1','rw2','rw3','rw4','rw5','rw6','rw7'],LS=['l1','l2','l3','l4','l5'];
 var MODES={
@@ -30,7 +30,8 @@ function init(TEST){
 if(!((localStorage.getItem('a2key_name')||'').trim()&&(localStorage.getItem('a2key_class')||'').trim())){location.replace('index.html?next='+encodeURIComponent('t='+T+'&s='+S));return}
 var TOTAL=MODE.min*60*1000,KEY='a2key_t'+T+'_'+S+'_';
 var ANSWERS=TEST.answers,SAMPLES=TEST.samples;
-var TITLE='A2 Key for Schools – Test '+T+(S==='full'?'':' – '+MODE.label);
+var TN=(window.KET_NAME||function(t){return 'Test '+t})(T);
+var TITLE='A2 Key for Schools – '+TN+(S==='full'?'':' – '+MODE.label);
 function store(k,v){try{if(v===null)localStorage.removeItem(KEY+k);else localStorage.setItem(KEY+k,v)}catch(e){}}
 function load(k){try{return localStorage.getItem(KEY+k)}catch(e){return null}}
 function gstore(k,v){try{localStorage.setItem('a2key_'+k,v)}catch(e){}}
@@ -39,12 +40,12 @@ function gload(k){try{return localStorage.getItem('a2key_'+k)}catch(e){return nu
 /* ---------- build the page ---------- */
 var hasL=MODE.parts.some(function(p){return p[0]==='l'}),hasW=MODE.parts.some(function(p){return p==='rw6'||p==='rw7'});
 var nav=MODE.parts.map(function(p){return '<a'+(p[0]==='l'?' class="l"':'')+' href="#'+p+'">'+PART_NAMES[p].replace('&','&amp;')+'</a>'}).join('');
-var h='<div id="bar"><div class="bar-in"><div class="brand"><a class="home-link" href="index.html">&larr; All tests</a><b>A2 Key for Schools &middot; Test '+T+(S==='full'?'':' &middot; '+escH(MODE.label))+'</b><small id="who"></small></div>'
+var h='<div id="bar"><div class="bar-in"><div class="brand"><a class="home-link" href="index.html">&larr; All tests</a><b>A2 Key for Schools &middot; '+TN+(S==='full'?'':' &middot; '+escH(MODE.label))+'</b><small id="who"></small></div>'
  +'<div id="clock" role="timer" aria-live="off">'+(MODE.min<10?'0':'')+MODE.min+':00</div>'
  +'<div class="btns"><button id="bReset">&#8635; Start again</button></div></div>'
  +'<div id="prog"><i></i></div><nav>'+nav+'<a href="#finish">Finish</a></nav>'
  +'<div id="banner">&#9200; Time\'s up! Please stop writing and press &ldquo;Finish&rdquo;.</div></div><main>'
- +'<div class="intro"><h1>A2 Key for Schools &ndash; Test '+T+(S==='full'?'':' <span class="mode">'+escH(MODE.label)+'</span>')+'</h1>'
+ +'<div class="intro"><h1>A2 Key for Schools &ndash; '+TN+(S==='full'?'':' <span class="mode">'+escH(MODE.label)+'</span>')+'</h1>'
  +'<p>You have <b>'+MODE.min+' minutes</b>. When you press <b>I&rsquo;m ready</b>, the questions appear and the countdown starts. You cannot pause it, just like in the real exam.</p>'
  +'<div class="student" id="nameBox">&#128100; <span>Student: <b id="stName"></b> &middot; Class: <b id="stClass"></b></span><a href="index.html?change=1">Not you? Change</a></div>'
  +'<div class="chips">'+MODE.chips.map(function(c){return '<span class="chip">'+c+'</span>'}).join('')+'<span class="chip">&#9200; '+MODE.min+' minutes</span></div><ul>'
@@ -192,14 +193,14 @@ function finish(){
   gstore('st_t'+T+'_'+S,'done:'+score+'/'+max);
   $('#bPrint').onclick=function(){window.print()};
   $('#bCopy').onclick=function(){
-    var t='A2 Key for Schools Test '+T+' ('+MODE.label+') - '+nm+(cl?' ('+cl+')':'')+' - '+when+'\nScore: '+score+'/'+max+'\n';
+    var t='A2 Key for Schools '+TN+' ('+MODE.label+') - '+nm+(cl?' ('+cl+')':'')+' - '+when+'\nScore: '+score+'/'+max+'\n';
     ids.forEach(function(id){t+=label(id)+': '+getVal(id)+'\n'});
     var b=this;function ok(){b.textContent='Copied!'}
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){fallback(t);ok()});else{fallback(t);ok()}
   };
   /* ---- send to Google Sheet ---- */
   var data={
-    timestamp:now.toISOString(),name:nm,className:cl,test:'Test '+T,section:MODE.label,
+    timestamp:now.toISOString(),name:nm,className:cl,test:TN,section:MODE.label,
     score:score,max:max,percent:max?Math.round(score/max*100):'',
     rwScore:rwIds.length?rwS+'/'+rwIds.length:'',listeningScore:lIds.length?lS+'/'+lIds.length:'',
     timeUsed:used,timeLimit:MODE.min+':00',
