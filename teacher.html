@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>A2 Key – Teacher page</title>
-<link rel="stylesheet" href="assets/style.css?v=3">
+<link rel="stylesheet" href="assets/style.css?v=4">
 <style>
 .tt{max-width:960px;margin:0 auto}
 .pick{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
@@ -43,14 +43,34 @@
 #picOv img{max-width:100%;max-height:82vh}
 #picOv p{font-size:24px;font-weight:700;color:var(--navy);text-align:center;margin:0 0 12px}
 #picOv small{color:var(--mute);margin-top:10px}
+#login{max-width:460px;margin:30px auto;background:#fff;border:2px solid var(--navy);border-radius:16px;padding:20px 24px}
+#login h2{margin:0 0 6px;color:var(--navy)}
+#login input{font:inherit;width:100%;box-sizing:border-box;padding:10px 12px;border:2px solid var(--navy);border-radius:8px;margin:8px 0}
+#login button,.ob{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:700 16px inherit;cursor:pointer}
+#login .msg{color:var(--red);font-weight:600;min-height:1.4em;margin:6px 0 0}
+#openBox{margin:14px 0 0;border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;border:2px solid var(--line);background:#f7f9fc}
+#openBox.is-open{border-color:var(--green);background:#eaf8f0}
+#openBox .st{font-size:18px;font-weight:700}
+#openBox .pin{font-size:30px;font-weight:800;letter-spacing:4px;color:#145c33;background:#fff;border:2px dashed var(--green);border-radius:10px;padding:2px 14px}
+#openBox .ob{margin-left:auto}
+#openBox .ob.close{background:var(--red)}
+#openBox small{color:var(--mute);flex-basis:100%}
+.tt td .on-badge{color:#145c33;font-weight:700}
+.tt td button{font:600 14px inherit;border-radius:6px;border:1px solid var(--navy);background:#fff;color:var(--navy);padding:3px 10px;cursor:pointer}
+.who{float:right;font-size:14px;color:var(--mute)}
 @media print{.tabs,.pick select,.bigbtn,#trackPanel{display:none!important}.panel{border:0}}
 </style>
 </head>
 <body>
 <div class="hero"><div class="hero-in"><h1>Teacher page</h1><p>Choose the test code you gave your class. Play the Listening audio, then do the Speaking test with your students.</p></div></div>
 <main class="tt">
+ <div id="login" style="display:none"><h2>&#128274; Teacher login</h2><p>Type the teacher password (the one written in your Google Sheet script).</p>
+  <input id="tpw" type="password" autocomplete="current-password" placeholder="Teacher password"><button id="bLogin">Log in</button><p class="msg" id="loginMsg"></p></div>
+ <div id="main" style="display:none">
  <div class="intro">
+  <p class="who"><a href="#" id="bLogout">Log out</a></p>
   <div class="pick"><label for="sel"><b>Test code:</b></label> <select id="sel"></select><span id="info"></span></div>
+  <div id="openBox"></div>
   <div class="tabs"><button id="tL" class="on">&#127911; Listening audio</button><button id="tS">&#127908; Speaking test</button><a class="wholebtn" id="bWhole" href="preview.html" target="_blank">&#128196; See the whole test (with answers)</a></div>
   <div class="panel" id="trackPanel">
    <div id="tracks"></div>
@@ -59,14 +79,39 @@
   <div class="panel sp" id="spPanel" style="display:none"></div>
  </div>
  <h3>All test codes</h3>
- <table id="all"><tr><th>Test code</th><th>Listening from</th><th>CD tracks</th><th>Reading &amp; Writing from</th><th>Speaking from</th></tr></table>
+ <table id="all"><tr><th>Test code</th><th>Listening from</th><th>CD tracks</th><th>Reading &amp; Writing from</th><th>Speaking from</th><th>Open now?</th></tr></table>
+ </div>
 </main>
 <div id="picOv"><p id="picQ"></p><img id="picImg" alt="Speaking Part 2 pictures"><small>Click anywhere to close</small></div>
-<script src="tests/exams.js?v=3"></script>
-<script src="tests/speaking.js"></script>
+<script src="config.js"></script>
+<script src="tests/exams.js?v=4"></script>
+<script src="tests/speaking.js?v=4"></script>
+<script src="assets/lock.js"></script>
 <script>
 (function(){
-var EX=window.KET_EXAMS,TR=window.KET_TRACKS,SP=window.KET_SPEAKING||{},sel=document.getElementById('sel');
+/* ---- login: the test codes, the speaking tests of the test books and the PINs come from the Google Sheet script ---- */
+function $(id){return document.getElementById(id)}
+function pw(){try{return localStorage.getItem('a2key_tpw')||''}catch(e){return ''}}
+function showLogin(msg){$('login').style.display='';$('main').style.display='none';$('loginMsg').textContent=msg||'';$('tpw').focus()}
+function login(p){
+  $('loginMsg').style.color='var(--mute)';$('loginMsg').textContent='Checking\u2026';
+  KETLOCK.call({type:'teacher',action:'login',pw:p}).then(function(r){
+    $('loginMsg').style.color='';
+    if(!r||!r.ok){try{localStorage.removeItem('a2key_tpw')}catch(e){}
+      showLogin(r&&r.msg==='nopw'?'No teacher password has been set yet. Write one in the Google Sheet script (TEACHER_PASSWORD) and deploy a new version.':r&&r.msg==='pw'?'That password is not right.':'Something went wrong. Please try again.');return}
+    try{localStorage.setItem('a2key_tpw',p)}catch(e){}
+    $('login').style.display='none';$('main').style.display='';start(r);
+  }).catch(function(){showLogin('Could not connect to the Google Sheet. Check your internet and try again.')});
+}
+$('bLogin').onclick=function(){var p=$('tpw').value;if(p)login(p)};
+$('tpw').addEventListener('keydown',function(e){if(e.key==='Enter')$('bLogin').click()});
+$('bLogout').onclick=function(e){e.preventDefault();try{localStorage.removeItem('a2key_tpw')}catch(err){}location.reload()};
+if(pw())login(pw());else showLogin();
+
+function start(R){
+var EX=R.exams,TR=window.KET_TRACKS,SP=window.KET_SPEAKING||{},sel=document.getElementById('sel'),OPEN=R.open||{},SKEW=(R.now||Date.now())-Date.now();
+Object.keys(R.speak||{}).forEach(function(k){SP[k]=R.speak[k]});
+window.KET_TNAME=function(t){return R.names[t]||'Test '+t};
 var codes=Object.keys(EX).map(Number).sort(function(a,b){return a-b});
 function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function src(t,p){return 'audio/test'+t+'-part'+p+(t===3?'.mp3':'.m4a')}
@@ -77,7 +122,31 @@ function to(c){return '<span class="to'+(c==='B'?' b':'')+'">'+(c==='both'?'Each
 function lc(t){return t.charAt(0).toLowerCase()+t.slice(1)}
 codes.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent='Test code '+c;sel.appendChild(o);
   var e=EX[c],r=document.getElementById('all').insertRow(-1);r.id='row'+c;
-  r.innerHTML='<td>'+c+'</td><td>'+TN(e.l)+'</td><td>'+trks(e.l)+'</td><td>'+TN(e.rw)+'</td><td>'+(e.sp?TN(e.sp):'&ndash;')+'</td>'});
+  r.innerHTML='<td>'+c+'</td><td>'+TN(e.l)+'</td><td>'+trks(e.l)+'</td><td>'+TN(e.rw)+'</td><td>'+(e.sp?TN(e.sp):'&ndash;')+'</td><td id="os'+c+'"></td>'});
+
+/* ---- open / close a test code ---- */
+function hm(t){return new Date(t-SKEW).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function paintOpen(){
+  var c=+sel.value,o=OPEN[c],b=$('openBox');
+  b.className=o?'is-open':'';
+  b.innerHTML=o
+    ?'<span class="st">&#128994; Test code '+c+' is OPEN</span><span>PIN: <span class="pin">'+o.pin+'</span></span><span>Closes by itself at <b>'+hm(o.until)+'</b></span><button class="ob close" id="bClose">Close it now</button><small>Write the code and the PIN on the board. Students type both on the Test page. Students who already started can still finish and send their test after you close it.</small>'
+    :'<span class="st">&#128308; Test code '+c+' is closed</span><span>Students cannot start it.</span><button class="ob" id="bOpen">&#128275; Open this test</button><small>When you open it you get a new PIN. It stays open for 2 hours, or until you close it.</small>';
+  var bo=$('bOpen'),bc=$('bClose');
+  if(bo)bo.onclick=function(){act('open',c)};
+  if(bc)bc.onclick=function(){if(confirm('Close test code '+c+'? Students who have not started yet will not be able to start.'))act('close',c)};
+  codes.forEach(function(x){var td=$('os'+x),ox=OPEN[x];td.innerHTML=ox?'<span class="on-badge">Open &middot; PIN '+ox.pin+'</span>':'<button data-c="'+x+'">Open</button>';
+    var btn=td.querySelector('button');if(btn)btn.onclick=function(){sel.value=x;show();act('open',x)}});
+}
+function act(a,c){
+  var b=$('openBox');b.querySelectorAll('button').forEach(function(x){x.disabled=true});
+  KETLOCK.call({type:'teacher',action:a,code:c,pw:pw()}).then(function(r){
+    if(!r||!r.ok){alert(r&&r.msg==='pw'?'Your password has changed. Please log in again.':'Something went wrong. Please try again.');if(r&&r.msg==='pw'){localStorage.removeItem('a2key_tpw');location.reload()}return}
+    OPEN=r.open||{};SKEW=(r.now||Date.now())-Date.now();paintOpen();
+  }).catch(function(){alert('Could not connect to the Google Sheet. Please try again.');paintOpen()});
+}
+function refresh(){KETLOCK.call({type:'teacher',action:'status',pw:pw()}).then(function(r){if(r&&r.ok){OPEN=r.open||{};SKEW=(r.now||Date.now())-Date.now();paintOpen()}}).catch(function(){})}
+setInterval(refresh,30000);
 
 /* ---- the full speaking test (examiner script, as in the book) ---- */
 function speaking(n){
@@ -131,6 +200,7 @@ function show(){var c=+sel.value,e=EX[c],h='';
   var ov=document.getElementById('picOv'),open=function(){document.getElementById('picImg').src='img/test'+e.sp+'/sp2.png';document.getElementById('picQ').textContent=SP[e.sp]?SP[e.sp].p2.task:'';ov.classList.add('on')};
   var b=document.getElementById('bPics');if(b){b.onclick=open;document.getElementById('spImg').onclick=open}
   codes.forEach(function(x){document.getElementById('row'+x).className=x===c?'on':''});
+  paintOpen();
   history.replaceState(null,'','?code='+c+(tab==='S'?'&tab=speaking':''))}
 document.getElementById('picOv').onclick=function(){this.classList.remove('on')};
 document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('picOv').classList.remove('on')});
@@ -139,6 +209,7 @@ if(/tab=speaking/.test(location.search))setTab('S');
 sel.onchange=show;show();
 document.getElementById('tS').addEventListener('click',show);document.getElementById('tL').addEventListener('click',show);
 document.addEventListener('play',function(ev){Array.prototype.forEach.call(document.querySelectorAll('audio'),function(a){if(a!==ev.target)a.pause()})},true);
+}
 })();
 </script>
 </body>

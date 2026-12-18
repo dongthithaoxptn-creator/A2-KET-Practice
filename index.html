@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A2 Key for Schools – Practice &amp; Tests</title>
-<link rel="stylesheet" href="assets/style.css?v=3">
+<link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body>
 <div class="hero"><div class="hero-in">
@@ -31,8 +31,8 @@
  </div>
  <div id="vTest" style="display:none">
   <p class="backln"><a href="#">&larr; Back</a></p>
-  <div class="examcard" id="examcard"><div><h2>&#128221; Take a test</h2><p>Listening (30 min) then Reading &amp; Writing (60 min). Your teacher gives you the test code.</p></div>
-   <div class="go"><input id="code" type="number" inputmode="numeric" min="1" placeholder="Test code"><button id="bCode">Start &rarr;</button></div><p class="msg" id="codeMsg"></p></div>
+  <div class="examcard" id="examcard"><div><h2>&#128221; Take a test</h2><p>Listening (30 min) then Reading &amp; Writing (60 min). Your teacher gives you the test code and the PIN.</p></div>
+   <div class="go"><input id="code" type="number" inputmode="numeric" min="1" placeholder="Test code"><input id="pin" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN"><button id="bCode">Start &rarr;</button></div><p class="msg" id="codeMsg"></p></div>
  </div>
  <div id="vPractice" style="display:none">
  <p class="backln"><a href="#">&larr; Back</a></p>
@@ -59,8 +59,9 @@
 </main>
 <footer>Practice: <i>Ready for A2 Key for Schools</i> (ELI), <i>SiMPLY A2 Key</i> and <i>Succeed in A2 Key</i>. Tests: <i>A2 Key for Schools Trainer 1</i> and <i>A2 Key 1 &amp; 2</i> (Cambridge University Press). For classroom use.</footer>
 <script src="config.js"></script>
-<script src="tests/exams.js"></script>
+<script src="tests/exams.js?v=4"></script>
 <script src="assets/qrcode.js"></script>
+<script src="assets/lock.js"></script>
 <script>
 (function(){
 var CFG=window.KET_CONFIG||{},CLASSES=CFG.classes||[];
@@ -108,11 +109,26 @@ function go(){
   showChooser();window.scrollTo(0,0);
 }
 $('bGo').onclick=go;
-/* ----- test code ----- */
-function goCode(){var c=parseInt($('code').value,10),ex=window.KET_EXAMS||{};
-  if(!ex[c]){$('codeMsg').textContent='Please type the test code your teacher gave you.';$('code').focus();return}
-  location.href='exam.html?code='+c}
-$('bCode').onclick=goCode;$('code').addEventListener('keydown',function(e){if(e.key==='Enter')goCode()});
+/* ----- test code + PIN (checked by the Google Sheet script) ----- */
+var busy=false;
+function goCode(){
+  var c=parseInt($('code').value,10),pin=$('pin').value.replace(/\s/g,''),msg=$('codeMsg');
+  if(!c){msg.textContent='Please type the test code your teacher gave you.';$('code').focus();return}
+  if(!pin){msg.textContent='Please type the PIN your teacher gave you.';$('pin').focus();return}
+  if(busy)return;busy=true;msg.style.color='var(--mute)';msg.textContent='Checking\u2026';
+  window.KETLOCK.call({type:'start',code:c,pin:pin}).then(function(r){
+    busy=false;msg.style.color='';
+    if(!r||!r.ok){msg.textContent=r&&r.msg==='closed'?'This test is not open now. Wait until your teacher opens it.':r&&r.msg==='pin'?'The PIN is not right. Check it and try again.':r&&r.msg==='code'?'This test code does not exist. Check the code.':'Something went wrong. Please try again.';return}
+    var old=null;try{old=JSON.parse(localStorage.getItem('a2key_exs'+c)||'null')}catch(e){}
+    /* same opening as before and not finished yet: carry on with the saved answers */
+    if(!(old&&old.oid===r.oid&&localStorage.getItem('a2key_ex_'+old.token+'_phase')!=='done'))
+      localStorage.setItem('a2key_exs'+c,JSON.stringify({token:r.token,oid:r.oid,l:r.l,rw:r.rw,kl:r.kl,krw:r.krw}));
+    location.href='exam.html?code='+c;
+  }).catch(function(){busy=false;msg.style.color='';msg.textContent='Could not connect. Check your internet and try again.'});
+}
+$('bCode').onclick=goCode;
+$('code').addEventListener('keydown',function(e){if(e.key==='Enter')$('pin').focus()});
+$('pin').addEventListener('keydown',function(e){if(e.key==='Enter')goCode()});
 sName.addEventListener('keydown',function(e){if(e.key==='Enter')go()});
 sClass.addEventListener('keydown',function(e){if(e.key==='Enter')go()});
 if(clean(gl('name')).length>=2&&clean(gl('class'))&&!params.change)showChooser();else showWelcome();
