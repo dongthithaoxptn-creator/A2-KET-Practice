@@ -5,8 +5,9 @@
              Leave it empty ([]) and students type their class instead.
    Practice section (students choose freely):
      ready:   "Ready for A2 Key for Schools" (Ready Test 1 = test 7 ... Ready Test 8 = test 14)
-     simply:  "SiMPLY A2 Key" (Simply Test 1 = test 23 ... 8 = test 30)
-     succeed: "Succeed in A2 Key" (Succeed Test 1 = test 31 ... 8 = test 38)
+     simply:  "SiMPLY A2 Key" Tests 1-4 (tests 23-26)
+     succeed: "Succeed in A2 Key" Tests 1-4 (tests 31-34)
+   Progress tests (codes 101-402) use Simply Tests 5-8 (27-30) and Succeed Tests 5-8 (35-38). These are NOT shown in Practice.
    Test section (codes only, see tests/exams.js): Trainer Tests 1-6 = tests 1-6,
      Key 1 Tests 1-4 = tests 15-18, Key 2 Tests 1-4 = tests 19-22. These are NOT shown in Practice.
    maxPlays: how many times students may press play on each listening recording (the audio already repeats itself). */
@@ -15,8 +16,8 @@ window.KET_CONFIG = {
   classes: [],
   maxPlays: 1,
   ready: [7, 8, 9, 10, 11, 12, 13, 14],
-  simply: [23, 24, 25, 26, 27, 28, 29, 30],
-  succeed: [31, 32, 33, 34, 35, 36, 37, 38]
+  simply: [23, 24, 25, 26],
+  succeed: [31, 32, 33, 34]
 };
 /* All tests students may open in Practice */
 window.KET_PRACTICE = function () { var c = window.KET_CONFIG; return [].concat(c.ready || [], c.simply || [], c.succeed || []); };

@@ -26,21 +26,21 @@
  <div id="choice">
   <div class="choice2">
    <a class="pickbtn prac" href="#practice"><span class="ic">&#128218;</span><b>Practice</b><span>Choose any practice test: full test, one paper, speaking, or one part. You see the answers at the end.</span></a>
-   <a class="pickbtn exam" href="#test"><span class="ic">&#128221;</span><b>Test</b><span>Do a real test with the code your teacher gives you. Listening (35 min), then Reading &amp; Writing (60 min).</span></a>
+   <a class="pickbtn exam" href="#test"><span class="ic">&#128221;</span><b>Test</b><span>Do a progress test or the final test with the code and PIN your teacher gives you. Listening first, then Reading &amp; Writing.</span></a>
   </div>
  </div>
  <div id="vTest" style="display:none">
   <p class="backln"><a href="#">&larr; Back</a></p>
-  <div class="examcard" id="examcard"><div><h2>&#128221; Take a test</h2><p>Listening (35 min) then Reading &amp; Writing (60 min). Your teacher gives you the test code and the PIN.</p></div>
+  <div class="examcard" id="examcard"><div><h2>&#128221; Take a test</h2><p>Progress tests and the final test. Listening first, then Reading &amp; Writing. Your teacher gives you the test code and the PIN.</p></div>
    <div class="go"><input id="code" type="number" inputmode="numeric" min="1" placeholder="Test code"><input id="pin" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN"><button id="bCode">Start &rarr;</button></div><p class="msg" id="codeMsg"></p></div>
  </div>
  <div id="vPractice" style="display:none">
  <p class="backln"><a href="#">&larr; Back</a></p>
  <h2 class="sec">&#128215; Ready for A2 Key for Schools <small>Ready Tests 1&ndash;8</small></h2>
  <div class="tests" id="ready"></div>
- <h2 class="sec">&#128217; SiMPLY A2 Key <small>Simply Tests 1&ndash;8</small></h2>
+ <h2 class="sec">&#128217; SiMPLY A2 Key <small>Simply Tests 1&ndash;4</small></h2>
  <div class="tests" id="simply"></div>
- <h2 class="sec">&#128210; Succeed in A2 Key <small>Succeed Tests 1&ndash;8</small></h2>
+ <h2 class="sec">&#128210; Succeed in A2 Key <small>Succeed Tests 1&ndash;4</small></h2>
  <div class="tests" id="succeed"></div>
  <div class="howto">
   <h3>How it works</h3>
@@ -59,7 +59,7 @@
 </main>
 <footer>Practice: <i>Ready for A2 Key for Schools</i> (ELI), <i>SiMPLY A2 Key</i> and <i>Succeed in A2 Key</i>. Tests: <i>A2 Key for Schools Trainer 1</i> and <i>A2 Key 1 &amp; 2</i> (Cambridge University Press). For classroom use.</footer>
 <script src="config.js"></script>
-<script src="tests/exams.js?v=4"></script>
+<script src="tests/exams.js?v=5"></script>
 <script src="assets/qrcode.js"></script>
 <script src="assets/lock.js"></script>
 <script>
@@ -122,7 +122,7 @@ function goCode(){
     var old=null;try{old=JSON.parse(localStorage.getItem('a2key_exs'+c)||'null')}catch(e){}
     /* same opening as before and not finished yet: carry on with the saved answers */
     if(!(old&&old.oid===r.oid&&localStorage.getItem('a2key_ex_'+old.token+'_phase')!=='done'))
-      localStorage.setItem('a2key_exs'+c,JSON.stringify({token:r.token,oid:r.oid,l:r.l,rw:r.rw,kl:r.kl,krw:r.krw}));
+      localStorage.setItem('a2key_exs'+c,JSON.stringify({token:r.token,oid:r.oid,l:r.l,rw:r.rw,kl:r.kl,krw:r.krw,pt:r.pt,v:r.v,lp:r.lp,rwp:r.rwp,lmin:r.lmin,rwmin:r.rwmin}));
     location.href='exam.html?code='+c;
   }).catch(function(){busy=false;msg.style.color='';msg.textContent='Could not connect. Check your internet and try again.'});
 }
