@@ -42,7 +42,7 @@ function navOf(list){return list.map(function(p){return '<a'+(p[0]==='l'?' class
 app.innerHTML='<div id="bar"><div class="bar-in"><div class="brand"><a class="home-link" href="index.html">&larr; Home</a><b>A2 Key for Schools &middot; '+(PT?'Progress Test '+PT+' &middot; code ':'Test code ')+CODE+' &middot; <span id="phName">Test</span></b><small>Student: '+escH(NAME)+' ('+escH(CLASS)+')</small></div>'
  +'<div id="clock" role="timer" aria-live="off">'+L_MIN+':00</div></div>'
  +'<div id="prog"><i></i></div><nav id="navL">'+navOf(LP)+'<a href="#lDone">Finished</a></nav><nav id="navRW">'+navOf(RWP)+'<a href="#rwDone">Submit</a></nav>'
- +'<div id="banner"></div></div><main>'
+ +'<div id="banner"></div><div id="watch">&#9888;&#65039; <b>Không rời khỏi trang này khi làm bài</b>: không mở tab hay ứng dụng khác, không đóng hoặc tải lại trang, không mở bài thi ở 2 tab. Mọi lần vi phạm đều được ghi lại và gửi cho giáo viên. <span id="wCnt"></span></div></div><main>'
  +'<div class="intro" id="intro"><h1>A2 Key for Schools &ndash; '+TNAME+' <span class="mode">Test code '+CODE+'</span></h1>'
  +'<div class="student">&#128100; <span>Student: <b>'+escH(NAME)+'</b> &middot; Class: <b>'+escH(CLASS)+'</b></span><a href="index.html?change=1">Not you? Change</a></div>'
  +'<div class="exparts"><div class="expart l"><b>1. Listening</b><span>'+pdesc(LP,5,'Questions 1&ndash;25')+' &middot; '+L_MIN+' minutes</span></div><div class="expart"><b>2. Reading &amp; Writing</b><span>'+pdesc(RWP,7,'Questions 1&ndash;32')+' &middot; '+RW_MIN+' minutes</span></div></div>'
@@ -50,13 +50,15 @@ app.innerHTML='<div id="bar"><div class="bar-in"><div class="brand"><a class="ho
  +'<li>The '+L_MIN+'-minute countdown starts when you press <b>Start the test</b>.</li>'
  +'<li>When you finish the Listening, press <b>I&rsquo;ve finished my Listening part</b>. When the '+L_MIN+' minutes are over, Reading &amp; Writing starts by itself. You cannot go back to the Listening.</li>'
  +'<li>Reading &amp; Writing has '+RW_MIN+' minutes. You can press <b>Submit my test</b> before the time is up. When the time is up, your test is submitted by itself.</li>'
- +'<li>At the end your test is sent to your teacher and you see your score.</li></ul>'
+ +'<li>At the end your test is sent to your teacher and you see your score.</li>'
+ +'<li class="vi">&#9888;&#65039; <b>Lưu ý:</b> Trong khi làm bài, em <b>không được</b> mở tab khác, chuyển sang ứng dụng khác (ví dụ: AI, từ điển, mạng xã hội), đóng hoặc tải lại trang, hay mở bài thi ở 2 tab. Máy tính sẽ <b>đếm số lần và thời gian</b> em rời khỏi trang, cảnh báo em và <b>báo cho giáo viên</b>.</li></ul>'
  +'<div class="ready"><button id="bStartTest">&#9654; Start the test</button><p>Wait until your teacher tells you to start.</p></div></div>'
  +'<div id="lWrap">'+LP.map(function(p){return LT.parts[p]}).join('\n')
  +'<div class="finish" id="lDone"><button id="bLDone">&#10004; I&rsquo;ve finished my Listening part &rarr;</button><p class="hint">Then Reading &amp; Writing starts ('+RW_MIN+' minutes). You cannot come back to the Listening.</p></div></div>'
  +'<div id="rwWrap">'+RWP.map(function(p){return RT.parts[p]}).join('\n')
  +'<div class="finish" id="rwDone"><button id="bSubmit">&#128228; Submit my test</button></div></div>'
- +'<div id="result"></div></main>';
+ +'<div id="result"></div></main>'
+ +'<div id="wModal" role="alertdialog" aria-modal="true"><div class="wbox"><h2 id="wTitle"></h2><div id="wBody"></div><button id="wOk">Tôi hiểu, quay lại làm bài</button></div></div>';
 document.title=TITLE;
 
 /* no audio for students: the teacher plays it */
@@ -98,6 +100,7 @@ function show(){
   $('#phName').textContent=ph==='listen'?'Listening':ph==='rw'?'Reading & Writing':ph==='done'?'Result':'Test';
   lock('#lWrap',ph!=='listen');lock('#rwWrap',ph!=='rw');
   if(ph==='ready'){clock.textContent=L_MIN+':00';bar.style.width='100%'}
+  if(typeof watchShow==='function')watchShow();
 }
 function paint(rem,total){
   clock.textContent=fmt(rem);bar.style.width=Math.max(0,rem/total*100)+'%';
@@ -120,7 +123,7 @@ function startTest(){
 }
 function toRW(auto){
   if(PHASE!=='listen')return;
-  if(!auto&&!confirm('Have you finished the Listening part?\n\nYou cannot go back to the Listening after this.'))return;
+  if(!auto&&!ask('Have you finished the Listening part?\n\nYou cannot go back to the Listening after this.'))return;
   var now=Date.now(),le=+load('lEnd'),ls=+load('lStart');
   var endL=auto?le:now;
   store('lUsed',String(Math.min(L_MS,endL-ls)));
@@ -132,7 +135,7 @@ function toRW(auto){
 }
 function submit(auto){
   if(PHASE!=='rw')return;
-  if(!auto&&!confirm('Submit your test now?\n\nYou cannot change your answers after this.'))return;
+  if(!auto&&!ask('Submit your test now?\n\nYou cannot change your answers after this.'))return;
   var now=Date.now(),re=+load('rwEnd'),rs=+load('rwStart');
   store('rwUsed',String(Math.min(RW_MS,(auto?re:now)-rs)));
   clearInterval(tick);setPhase('done');paint(0,1);clock.className='';clock.textContent='Done';document.title=TITLE;
@@ -142,8 +145,63 @@ function submit(auto){
 $('#bStartTest').onclick=startTest;
 $('#bLDone').onclick=function(){toRW(false)};
 $('#bSubmit').onclick=function(){submit(false)};
+
+/* ---------- watching for leaving the test (other tabs, other apps, closing, a second tab) ---------- */
+var DLG=false;function ask(m){DLG=true;try{return confirm(m)}finally{setTimeout(function(){DLG=false},300)}}
+var MYID=Math.random().toString(36).slice(2),DUP=false;
+function num(k){return +load(k)||0}
+function active(){return PHASE==='listen'||PHASE==='rw'}
+function phLabel(){return PHASE==='listen'?'Listening':'R&W'}
+function hm(ms){var s=Math.round(ms/1000),m=Math.floor(s/60);s=s%60;return m+':'+(s<10?'0':'')+s}
+function clockAt(){var end=+load(PHASE==='listen'?'lEnd':'rwEnd');return fmt(end-Date.now())+' left'}
+function logIt(t){var l=load('wLog')||'';l=(l?l+'; ':'')+t;if(l.length>1500)l=l.slice(-1500);store('wLog',l)}
+function wCount(){var b=$('#wCnt');if(!b)return;var n=num('wLeaves'),c=num('wCloses'),d=num('wDup');
+  b.innerHTML=(n||c||d)?'<span class="wc">Đã rời trang: <b>'+n+'</b> lần ('+hm(num('wAway'))+')'+(c?' &middot; Đóng/tải lại: <b>'+c+'</b>':'')+(d?' &middot; Mở 2 tab: <b>'+d+'</b>':'')+'</span>':''}
+function warn(title,body,block){
+  $('#wTitle').innerHTML=title;$('#wBody').innerHTML=body;$('#wOk').style.display=block?'none':'';
+  $('#wModal').style.display='flex';wCount()}
+$('#wOk').onclick=function(){$('#wModal').style.display='none'};
+function tail(){return '<p>Việc này <b>đã được ghi lại và gửi cho giáo viên</b>. Không sử dụng AI, từ điển hay bất kỳ tài liệu nào khi làm bài.</p>'
+  +'<p class="wsum">Đã rời trang: <b>'+num('wLeaves')+' lần</b> (tổng cộng '+hm(num('wAway'))+') &middot; Đóng/tải lại trang: <b>'+num('wCloses')+' lần</b> &middot; Mở bài thi ở 2 tab: <b>'+num('wDup')+' lần</b></p>'}
+function away(){if(DUP||DLG||!active()||load('lvAt'))return;store('lvAt',String(Date.now()))}
+function back(){if(DUP||document.hidden)return;var t=+load('lvAt');if(!t)return;store('lvAt',null);
+  if(!active())return;var d=Date.now()-t;if(d<1000)return;
+  store('wLeaves',String(num('wLeaves')+1));store('wAway',String(num('wAway')+d));logIt(phLabel()+' '+clockAt()+': left '+hm(d));
+  warn('&#9888;&#65039; Cảnh báo: Em vừa rời khỏi trang bài thi!','<p>Em vừa rời khỏi bài thi trong <b>'+hm(d)+'</b> (mở tab khác, chuyển sang ứng dụng khác hoặc thu nhỏ trình duyệt).</p>'+tail())}
+document.addEventListener('visibilitychange',function(){if(document.hidden)away();else back()});
+window.addEventListener('blur',away);window.addEventListener('focus',back);
+/* only one tab may have the test open */
+var other=null;try{other=JSON.parse(load('tab')||'null')}catch(e){}
+if((PHASE==='ready'||active())&&other&&other.id!==MYID&&Date.now()-other.t<3000){
+  DUP=true;
+  if(active()){store('wDup',String(num('wDup')+1));logIt(phLabel()+' '+clockAt()+': opened the test in a second tab')}
+  store('dupPing',String(Date.now()));
+  setTimeout(function(){lock('#lWrap',true);lock('#rwWrap',true);$('#bStartTest').disabled=true;
+    warn('&#9940; Bài thi đang được mở ở một tab khác!','<p>Không được mở bài thi ở 2 tab. <b>Hãy đóng tab này</b> và quay lại tab đang làm bài.</p>'+(active()?tail():''),true)},0);
+}else{
+  var beat=function(){store('tab',JSON.stringify({id:MYID,t:Date.now()}));if(active()&&!load('lvAt'))store('hb',String(Date.now()))};
+  beat();setInterval(beat,1000);
+  window.addEventListener('storage',function(e){if(e.key===KEY+'dupPing'&&e.newValue&&active())
+    warn('&#9888;&#65039; Cảnh báo: Em vừa mở bài thi ở một tab khác!','<p>Không được mở bài thi ở 2 tab. Hãy đóng tab mới và làm bài ở tab này.</p>'+tail())});
+  window.addEventListener('pagehide',function(){var o=null;try{o=JSON.parse(load('tab')||'null')}catch(e){}if(o&&o.id===MYID)store('tab',null);if(active())away()});
+  /* the test page was closed or reloaded during the test */
+  if(active()){var t0=+load('lvAt')||+load('hb'),gone=t0?Date.now()-t0:0;store('lvAt',null);
+    store('wCloses',String(num('wCloses')+1));store('wAway',String(num('wAway')+gone));logIt(phLabel()+' '+clockAt()+': closed/reloaded the page, away '+hm(gone));
+    setTimeout(function(){warn('&#9888;&#65039; Cảnh báo: Em vừa đóng hoặc tải lại trang bài thi!','<p>Em đã rời khỏi bài thi trong <b>'+hm(gone)+'</b>. Thời gian làm bài vẫn tiếp tục chạy khi trang bị đóng.</p>'+tail())},0)}
+}
+(function(){var st=document.createElement('style');st.textContent=
+ '#watch{display:none;background:#fff4e5;color:#7a3e00;border-top:1px solid #f0c27a;font-size:13.5px;line-height:1.4;padding:6px 14px;text-align:center}'
+ +'#watch .wc{display:inline-block;background:#c0392b;color:#fff;border-radius:10px;padding:1px 8px;margin-left:4px}'
+ +'#wModal{display:none;position:fixed;inset:0;background:rgba(20,20,40,.7);z-index:9999;align-items:center;justify-content:center;padding:16px}'
+ +'#wModal .wbox{background:#fff;border-radius:16px;max-width:520px;padding:22px 24px;border-top:8px solid #c0392b;box-shadow:0 10px 40px rgba(0,0,0,.4)}'
+ +'#wModal h2{color:#c0392b;margin:0 0 10px;font-size:21px}#wModal p{margin:8px 0;font-size:16px;line-height:1.5}'
+ +'#wModal .wsum{background:#fdecea;border-radius:8px;padding:8px 10px;font-size:14.5px}'
+ +'#wModal button{margin-top:12px;background:#c0392b;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:16px;font-weight:700;cursor:pointer;width:100%}'
+ +'.intro li.vi{background:#fff4e5;border-radius:8px;padding:6px 8px;list-style:none;margin-left:-18px}'
+ +'@media print{#watch,#wModal{display:none!important}}';document.head.appendChild(st)})();
+function watchShow(){$('#watch').style.display=active()?'block':'none';wCount()}
 window.addEventListener('beforeunload',function(e){if(PHASE==='listen'||PHASE==='rw'){e.preventDefault();e.returnValue=''}});
-show();
+show();watchShow();
 if(PHASE==='listen'||PHASE==='rw')run();
 else if(PHASE==='done'){clock.textContent='Done';results()}
 
@@ -156,6 +214,7 @@ function results(){
    +'<div class="rhead"><div><span>Name</span><br><b>'+escH(NAME)+' ('+escH(CLASS)+')</b></div><div><span>Test code</span><br><b>'+CODE+'</b></div>'
    +'<div><span>Listening time</span><br><b>'+lUsed+'</b></div><div><span>Reading &amp; Writing time</span><br><b>'+rwUsed+'</b></div>'
    +'<div><span>Date</span><br><b>'+when+'</b></div></div>'
+   +((num('wLeaves')||num('wCloses')||num('wDup'))?'<p class="send err">&#9888;&#65039; Em đã rời khỏi trang bài thi <b>'+num('wLeaves')+' lần</b> (tổng cộng '+hm(num('wAway'))+'), đóng/tải lại trang <b>'+num('wCloses')+' lần</b>, mở bài thi ở 2 tab <b>'+num('wDup')+' lần</b>. Giáo viên sẽ nhìn thấy thông tin này.</p>':'')
    +'<div id="sendBox"></div>'
    +'<div class="rbtns"><button id="bPrint">Print / Save as PDF</button></div>';
   if(wIds.length){
@@ -175,7 +234,7 @@ function results(){
   var saved=null;try{saved=JSON.parse(load('res')||'null')}catch(e){}
   if(saved&&saved.ok){showScore(saved);return}
   var data={type:'submit',token:SES.token,timestamp:new Date(+load('attempt')||Date.now()).toISOString(),name:NAME,className:CLASS,
-    lUsed:lUsed,rwUsed:rwUsed,q31:getVal('RW31'),q31words:countWords(getVal('RW31')),q32:getVal('RW32'),q32words:countWords(getVal('RW32')),answers:{}};
+    lUsed:lUsed,rwUsed:rwUsed,leaves:num('wLeaves'),away:hm(num('wAway')),closes:num('wCloses'),dupTabs:num('wDup'),wLog:load('wLog')||'',q31:getVal('RW31'),q31words:countWords(getVal('RW31')),q32:getVal('RW32'),q32words:countWords(getVal('RW32')),answers:{}};
   lIds.concat(rwIds).forEach(function(id){data.answers[id]=getVal(id)});
   function send(){
     box.innerHTML='<div class="send wait">&#8987; Sending your test to your teacher&hellip; Please do not close this page.</div>';
