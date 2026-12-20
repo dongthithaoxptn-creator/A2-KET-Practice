@@ -14,7 +14,7 @@ var PW='';try{PW=localStorage.getItem('a2key_tpw')||''}catch(e){}
 if(!PW){stop('Please log in on the teacher page first.');return}
 KETLOCK.call({type:'teacher',action:'whole',code:CODE,pw:PW}).then(function(r){
   if(!r||!r.ok){stop(r&&r.msg==='code'?'Test code not found':r&&r.msg==='pw'?'Please log in on the teacher page again.':'Something went wrong. Please try again.');return}
-  EX={l:r.l,rw:r.rw,sp:r.sp};TN=function(t){return (r.names||{})[t]||'Test '+t};
+  EX={l:r.l,rw:r.rw,sp:r.sp,pt:r.pt,v:r.v,lp:r.lp,rwp:r.rwp,lmin:r.lmin||35,rwmin:r.rwmin||60};TN=function(t){return (r.names||{})[t]||'Test '+t};
   return Promise.all([KETLOCK.open(r.l,r.kl),KETLOCK.open(r.rw,r.krw)]).then(function(t){
     var ANS={};
     Object.keys(r.ansL).forEach(function(k){if(/^L\d/.test(k))ANS[k]=r.ansL[k]});
@@ -24,17 +24,18 @@ KETLOCK.call({type:'teacher',action:'whole',code:CODE,pw:PW}).then(function(r){
 }).catch(function(){stop('Could not open the test. Check your internet and try again.')});
 
 function init(LT,RT,ANS,SAMPLES){
-var RWP=['rw1','rw2','rw3','rw4','rw5','rw6','rw7'],LP=['l1','l2','l3','l4','l5'];
+var RWP=EX.rwp||['rw1','rw2','rw3','rw4','rw5','rw6','rw7'],LP=EX.lp||['l1','l2','l3','l4','l5'];
+function pl(list,all){return list.length===all?'1&ndash;'+all:list.map(function(p){return p.replace(/\D/g,'')}).join(', ')}
 document.title='Test code '+CODE+' – whole test (teacher)';
 app.innerHTML='<main class="pv" id="pv">'
  +'<div class="pv-top"><p><a href="teacher.html?code='+CODE+'">&larr; Teacher page</a></p>'
- +'<h1>Test code '+CODE+' &middot; whole test</h1>'
+ +'<h1>'+(EX.pt?'Progress Test '+EX.pt+' (version '+String.fromCharCode(64+EX.v)+') &middot; code '+CODE:'Final test &middot; code '+CODE)+' &middot; whole test</h1>'
  +'<p>Listening: <b>'+escH(TN(EX.l))+'</b> &middot; Reading &amp; Writing: <b>'+escH(TN(EX.rw))+'</b> &middot; Speaking: <b>'+escH(TN(EX.sp))+'</b> (on the teacher page)</p>'
  +'<p>This is what your students see, with the correct answers marked in green. Nothing here is timed or sent to the sheet.</p>'
  +'<label class="tg"><input type="checkbox" id="showAns" checked> Show the answers</label> &nbsp; <a href="#" id="bPrint">&#128424; Print / Save as PDF</a></div>'
- +'<h2 class="pvh l">&#127911; Listening &middot; Parts 1&ndash;5 &middot; 30 minutes</h2>'
+ +'<h2 class="pvh l">&#127911; Listening &middot; Parts '+pl(LP,5)+' &middot; '+EX.lmin+' minutes</h2>'
  +LP.map(function(p){return LT.parts[p]}).join('\n')
- +'<h2 class="pvh">&#128214; Reading &amp; Writing &middot; Parts 1&ndash;7 &middot; 60 minutes</h2>'
+ +'<h2 class="pvh">&#128214; Reading &amp; Writing &middot; Parts '+pl(RWP,7)+' &middot; '+EX.rwmin+' minutes</h2>'
  +RWP.map(function(p){return RT.parts[p]}).join('\n')
  +'</main>';
 

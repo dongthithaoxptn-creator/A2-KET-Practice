@@ -14,6 +14,10 @@ var CODE=parseInt(qs.code,10),SES=null;
 try{SES=JSON.parse(localStorage.getItem('a2key_exs'+CODE)||'null')}catch(e){}
 var app=$('#app');
 if(!SES||!SES.token){location.replace('index.html#test');return}
+/* progress tests (codes 101-402) have only some parts and their own times */
+var PT=SES.pt||0,VER=SES.v?String.fromCharCode(64+SES.v):'';
+if(SES.lmin){L_MIN=SES.lmin;L_MS=L_MIN*60000}
+if(SES.rwmin){RW_MIN=SES.rwmin;RW_MS=RW_MIN*60000}
 function gl(k){try{return (localStorage.getItem('a2key_'+k)||'').replace(/\s+/g,' ').trim()}catch(e){return ''}}
 if(!gl('name')||!gl('class')){location.replace('index.html?next='+encodeURIComponent('exam.html?code='+CODE));return}
 
@@ -25,33 +29,38 @@ function init(LT,RT){
 var KEY='a2key_ex_'+SES.token+'_';
 function store(k,v){try{if(v===null)localStorage.removeItem(KEY+k);else localStorage.setItem(KEY+k,v)}catch(e){}}
 function load(k){try{return localStorage.getItem(KEY+k)}catch(e){return null}}
-var RWP=['rw1','rw2','rw3','rw4','rw5','rw6','rw7'],LP=['l1','l2','l3','l4','l5'];
-var NAME=gl('name'),CLASS=gl('class'),TITLE='A2 Key for Schools – Test code '+CODE;
+var RWP=SES.rwp||['rw1','rw2','rw3','rw4','rw5','rw6','rw7'],LP=SES.lp||['l1','l2','l3','l4','l5'];
+var NAME=gl('name'),CLASS=gl('class'),TNAME=PT?'Progress Test '+PT+' (version '+VER+')':'Test',TITLE='A2 Key for Schools – '+(PT?'Progress Test '+PT+' – code ':'Test code ')+CODE;
+/* "Parts 2, 3, 4 · 15 questions" for the intro */
+function nums(list){return list.map(function(p){return p.replace(/\D/g,'')})}
+function pdesc(list,all,qall){if(list.length===all)return 'Parts 1&ndash;'+all+' &middot; '+qall;
+  var q=0;list.forEach(function(p){q+=({l1:5,l2:5,l3:5,l4:5,l5:5,rw1:6,rw2:7,rw3:5,rw4:6,rw5:6,rw6:1,rw7:1})[p]});
+  return 'Parts '+nums(list).join(', ')+' &middot; '+q+' question'+(q>1?'s':'')}
 function navOf(list){return list.map(function(p){return '<a'+(p[0]==='l'?' class="l"':'')+' href="#'+p+'">'+(p[0]==='l'?'Listening '+p.slice(1):'R&amp;W '+p.slice(2))+'</a>'}).join('')}
 
 /* ---------- page ---------- */
-app.innerHTML='<div id="bar"><div class="bar-in"><div class="brand"><a class="home-link" href="index.html">&larr; Home</a><b>A2 Key for Schools &middot; Test code '+CODE+' &middot; <span id="phName">Test</span></b><small>Student: '+escH(NAME)+' ('+escH(CLASS)+')</small></div>'
+app.innerHTML='<div id="bar"><div class="bar-in"><div class="brand"><a class="home-link" href="index.html">&larr; Home</a><b>A2 Key for Schools &middot; '+(PT?'Progress Test '+PT+' &middot; code ':'Test code ')+CODE+' &middot; <span id="phName">Test</span></b><small>Student: '+escH(NAME)+' ('+escH(CLASS)+')</small></div>'
  +'<div id="clock" role="timer" aria-live="off">'+L_MIN+':00</div></div>'
  +'<div id="prog"><i></i></div><nav id="navL">'+navOf(LP)+'<a href="#lDone">Finished</a></nav><nav id="navRW">'+navOf(RWP)+'<a href="#rwDone">Submit</a></nav>'
  +'<div id="banner"></div></div><main>'
- +'<div class="intro" id="intro"><h1>A2 Key for Schools &ndash; Test <span class="mode">Test code '+CODE+'</span></h1>'
+ +'<div class="intro" id="intro"><h1>A2 Key for Schools &ndash; '+TNAME+' <span class="mode">Test code '+CODE+'</span></h1>'
  +'<div class="student">&#128100; <span>Student: <b>'+escH(NAME)+'</b> &middot; Class: <b>'+escH(CLASS)+'</b></span><a href="index.html?change=1">Not you? Change</a></div>'
- +'<div class="exparts"><div class="expart l"><b>1. Listening</b><span>Parts 1&ndash;5 &middot; Questions 1&ndash;25 &middot; 35 minutes</span></div><div class="expart"><b>2. Reading &amp; Writing</b><span>Parts 1&ndash;7 &middot; Questions 1&ndash;32 &middot; 60 minutes</span></div></div>'
+ +'<div class="exparts"><div class="expart l"><b>1. Listening</b><span>'+pdesc(LP,5,'Questions 1&ndash;25')+' &middot; '+L_MIN+' minutes</span></div><div class="expart"><b>2. Reading &amp; Writing</b><span>'+pdesc(RWP,7,'Questions 1&ndash;32')+' &middot; '+RW_MIN+' minutes</span></div></div>'
  +'<ul><li><b>Listening comes first.</b> Your teacher plays the audio for the whole class &ndash; listen carefully. There is no audio on your screen.</li>'
- +'<li>The 35-minute countdown starts when you press <b>Start the test</b>.</li>'
- +'<li>When you finish the Listening, press <b>I&rsquo;ve finished my Listening part</b>. When the 35 minutes are over, Reading &amp; Writing starts by itself. You cannot go back to the Listening.</li>'
- +'<li>Reading &amp; Writing has 60 minutes. You can press <b>Submit my test</b> before the time is up. When the time is up, your test is submitted by itself.</li>'
+ +'<li>The '+L_MIN+'-minute countdown starts when you press <b>Start the test</b>.</li>'
+ +'<li>When you finish the Listening, press <b>I&rsquo;ve finished my Listening part</b>. When the '+L_MIN+' minutes are over, Reading &amp; Writing starts by itself. You cannot go back to the Listening.</li>'
+ +'<li>Reading &amp; Writing has '+RW_MIN+' minutes. You can press <b>Submit my test</b> before the time is up. When the time is up, your test is submitted by itself.</li>'
  +'<li>At the end your test is sent to your teacher and you see your score.</li></ul>'
  +'<div class="ready"><button id="bStartTest">&#9654; Start the test</button><p>Wait until your teacher tells you to start.</p></div></div>'
  +'<div id="lWrap">'+LP.map(function(p){return LT.parts[p]}).join('\n')
- +'<div class="finish" id="lDone"><button id="bLDone">&#10004; I&rsquo;ve finished my Listening part &rarr;</button><p class="hint">Then Reading &amp; Writing starts (60 minutes). You cannot come back to the Listening.</p></div></div>'
+ +'<div class="finish" id="lDone"><button id="bLDone">&#10004; I&rsquo;ve finished my Listening part &rarr;</button><p class="hint">Then Reading &amp; Writing starts ('+RW_MIN+' minutes). You cannot come back to the Listening.</p></div></div>'
  +'<div id="rwWrap">'+RWP.map(function(p){return RT.parts[p]}).join('\n')
  +'<div class="finish" id="rwDone"><button id="bSubmit">&#128228; Submit my test</button></div></div>'
  +'<div id="result"></div></main>';
 document.title=TITLE;
 
 /* no audio for students: the teacher plays it */
-$$('#lWrap .part').forEach(function(sec,i){var pl=$('.player',sec);if(!pl)return;var tr=TRACKS[SES.l];
+$$('#lWrap .part').forEach(function(sec){var pl=$('.player',sec);if(!pl)return;var tr=TRACKS[SES.l],i=+sec.id.replace(/\D/g,'')-1;
   var d=document.createElement('div');d.className='lnote';
   d.innerHTML='<span class="ico">&#128226;</span><div><b>Listening Part '+(i+1)+' audio'+(tr?' &middot; Track '+(tr.length?tr[i]:tr+i):'')+'</b><span>Listen to the audio your teacher plays. You will hear it twice.</span></div>';
   pl.parentNode.replaceChild(d,pl)});
@@ -117,7 +126,7 @@ function toRW(auto){
   store('lUsed',String(Math.min(L_MS,endL-ls)));
   store('rwStart',String(endL));store('rwEnd',String(endL+RW_MS));
   setPhase('rw');
-  say(auto?'&#9200; Listening time is over. <b>Reading &amp; Writing has started</b> &ndash; you have 60 minutes.':'');
+  say(auto?'&#9200; Listening time is over. <b>Reading &amp; Writing has started</b> &ndash; you have '+RW_MIN+' minutes.':'');
   if(auto)setTimeout(function(){say('')},12000);
   run();
 }
