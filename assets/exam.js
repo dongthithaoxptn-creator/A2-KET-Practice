@@ -16,6 +16,8 @@ var app=$('#app');
 if(!SES||!SES.token){location.replace('index.html#test');return}
 /* progress tests (codes 101-402) have only some parts and their own times */
 var PT=SES.pt||0,VER=SES.v?String.fromCharCode(64+SES.v):'';
+/* the Primer Mock Test (codes 501-502, Prepare 1): its own sections, one writing task (RW200) */
+var PRIMER=SES.kind==='primer',PVER=SES.v===2?'Plus':'Standard',WQ=PRIMER?'RW200':'RW31';
 if(SES.lmin){L_MIN=SES.lmin;L_MS=L_MIN*60000}
 if(SES.rwmin){RW_MIN=SES.rwmin;RW_MS=RW_MIN*60000}
 function gl(k){try{return (localStorage.getItem('a2key_'+k)||'').replace(/\s+/g,' ').trim()}catch(e){return ''}}
@@ -30,31 +32,39 @@ var KEY='a2key_ex_'+SES.token+'_';
 function store(k,v){try{if(v===null)localStorage.removeItem(KEY+k);else localStorage.setItem(KEY+k,v)}catch(e){}}
 function load(k){try{return localStorage.getItem(KEY+k)}catch(e){return null}}
 var RWP=SES.rwp||['rw1','rw2','rw3','rw4','rw5','rw6','rw7'],LP=SES.lp||['l1','l2','l3','l4','l5'];
-var NAME=gl('name'),CLASS=gl('class'),TNAME=PT?'Progress Test '+PT+' (version '+VER+')':'Test',TITLE='A2 Key for Schools – '+(PT?'Progress Test '+PT+' – code ':'Test code ')+CODE;
+var NAME=gl('name'),CLASS=gl('class'),TNAME=PRIMER?'Primer Mock Test ('+PVER+')':PT?'Progress Test '+PT+' (version '+VER+')':'Test',
+  TITLE=PRIMER?'A2 Primer Mock Test – code '+CODE:'A2 Key for Schools – '+(PT?'Progress Test '+PT+' – code ':'Test code ')+CODE,
+  RWN=PRIMER?'Part 2':'Reading &amp; Writing',
+  BRAND=PRIMER?'A2 Primer &middot; Mock Test &middot; code ':'A2 Key for Schools &middot; '+(PT?'Progress Test '+PT+' &middot; code ':'Test code ');
+/* how many questions a part has, counted from the test itself */
+function qcount(html){var seen={},n=0;String(html||'').replace(/name="((RW|L)\d+)"/g,function(m,id){if(!seen[id]&&id!=='RW200'){seen[id]=1;n++}});return n}
 /* "Parts 2, 3, 4 · 15 questions" for the intro */
 function nums(list){return list.map(function(p){return p.replace(/\D/g,'')})}
-function pdesc(list,all,qall){if(list.length===all)return 'Parts 1&ndash;'+all+' &middot; '+qall;
+function pdesc(list,all,qall,T){
+  if(PRIMER){var q=0,names=[];list.forEach(function(p){q+=qcount(T.parts[p]);var m=/data-nav="([A-Za-z]+)/.exec(T.parts[p]||'');if(m&&names.indexOf(m[1])<0)names.push(m[1])});
+    return (all===5?list.length+' tasks':names.join(', '))+' &middot; '+q+' questions'+(all===7?' + writing':'')}
+  if(list.length===all)return 'Parts 1&ndash;'+all+' &middot; '+qall;
   var q=0;list.forEach(function(p){q+=({l1:5,l2:5,l3:5,l4:5,l5:5,rw1:6,rw2:7,rw3:5,rw4:6,rw5:6,rw6:1,rw7:1})[p]});
   return 'Parts '+nums(list).join(', ')+' &middot; '+q+' question'+(q>1?'s':'')}
-function navOf(list){return list.map(function(p){return '<a'+(p[0]==='l'?' class="l"':'')+' href="#'+p+'">'+(p[0]==='l'?'Listening '+p.slice(1):'R&amp;W '+p.slice(2))+'</a>'}).join('')}
+function navOf(list,T){return list.map(function(p){var m=/data-nav="([^"]+)"/.exec(T.parts[p]||'');return '<a'+(p[0]==='l'?' class="l"':'')+' href="#'+p+'">'+(m?m[1]:p[0]==='l'?'Listening '+p.slice(1):'R&amp;W '+p.slice(2))+'</a>'}).join('')}
 
 /* ---------- page ---------- */
-app.innerHTML='<div id="bar"><div class="bar-in"><div class="brand"><a class="home-link" href="index.html">&larr; Home</a><b>A2 Key for Schools &middot; '+(PT?'Progress Test '+PT+' &middot; code ':'Test code ')+CODE+' &middot; <span id="phName">Test</span></b><small>Student: '+escH(NAME)+' ('+escH(CLASS)+')</small></div>'
+app.innerHTML='<div id="bar"><div class="bar-in"><div class="brand"><a class="home-link" href="index.html">&larr; Home</a><b>'+BRAND+CODE+' &middot; <span id="phName">Test</span></b><small>Student: '+escH(NAME)+' ('+escH(CLASS)+')</small></div>'
  +'<div id="clock" role="timer" aria-live="off">'+L_MIN+':00</div></div>'
- +'<div id="prog"><i></i></div><nav id="navL">'+navOf(LP)+'<a href="#lDone">Finished</a></nav><nav id="navRW">'+navOf(RWP)+'<a href="#rwDone">Submit</a></nav>'
+ +'<div id="prog"><i></i></div><nav id="navL">'+navOf(LP,LT)+'<a href="#lDone">Finished</a></nav><nav id="navRW">'+navOf(RWP,RT)+'<a href="#rwDone">Submit</a></nav>'
  +'<div id="banner"></div><div id="watch">&#9888;&#65039; <b>Không rời khỏi trang này khi làm bài</b>: không mở tab hay ứng dụng khác, không đóng hoặc tải lại trang, không mở bài thi ở 2 tab. Mọi lần vi phạm đều được ghi lại và gửi cho giáo viên. <span id="wCnt"></span></div></div><main>'
- +'<div class="intro" id="intro"><div class="brandline"><img src="img/logo.png" alt="">BỘ MÔN TIẾNG ANH</div><h1>A2 Key for Schools &ndash; '+TNAME+' <span class="mode">Test code '+CODE+'</span></h1>'
+ +'<div class="intro" id="intro"><div class="brandline"><img src="img/logo.png" alt="">BỘ MÔN TIẾNG ANH</div><h1>'+(PRIMER?'A2 Primer':'A2 Key for Schools')+' &ndash; '+TNAME+' <span class="mode">Test code '+CODE+'</span></h1>'
  +'<div class="student">&#128100; <span>Student: <b>'+escH(NAME)+'</b> &middot; Class: <b>'+escH(CLASS)+'</b></span><a href="index.html?change=1">Not you? Change</a></div>'
- +'<div class="exparts"><div class="expart l"><b>1. Listening</b><span>'+pdesc(LP,5,'Questions 1&ndash;25')+' &middot; '+L_MIN+' minutes</span></div><div class="expart"><b>2. Reading &amp; Writing</b><span>'+pdesc(RWP,7,'Questions 1&ndash;32')+' &middot; '+RW_MIN+' minutes</span></div></div>'
+ +'<div class="exparts"><div class="expart l"><b>1. Listening</b><span>'+pdesc(LP,5,'Questions 1&ndash;25',LT)+' &middot; '+L_MIN+' minutes</span></div><div class="expart"><b>2. '+(PRIMER?'Vocabulary, Grammar, Reading &amp; Writing':'Reading &amp; Writing')+'</b><span>'+pdesc(RWP,7,'Questions 1&ndash;32',RT)+' &middot; '+RW_MIN+' minutes</span></div></div>'
  +'<ul><li><b>Listening comes first.</b> Your teacher plays the audio for the whole class &ndash; listen carefully. There is no audio on your screen.</li>'
  +'<li>The '+L_MIN+'-minute countdown starts when you press <b>Start the test</b>.</li>'
- +'<li>When you finish the Listening, press <b>I&rsquo;ve finished my Listening part</b>. When the '+L_MIN+' minutes are over, Reading &amp; Writing starts by itself. You cannot go back to the Listening.</li>'
- +'<li>Reading &amp; Writing has '+RW_MIN+' minutes. You can press <b>Submit my test</b> before the time is up. When the time is up, your test is submitted by itself.</li>'
+ +'<li>When you finish the Listening, press <b>I&rsquo;ve finished my Listening part</b>. When the '+L_MIN+' minutes are over, '+RWN+' starts by itself. You cannot go back to the Listening.</li>'
+ +'<li>'+RWN+' has '+RW_MIN+' minutes. You can press <b>Submit my test</b> before the time is up. When the time is up, your test is submitted by itself.</li>'
  +'<li>At the end your test is sent to your teacher and you see your score.</li>'
  +'<li class="vi">&#9888;&#65039; <b>Lưu ý:</b> Trong khi làm bài, em <b>không được</b> mở tab khác, chuyển sang ứng dụng khác (ví dụ: AI, từ điển, mạng xã hội), đóng hoặc tải lại trang, hay mở bài thi ở 2 tab. Máy tính sẽ <b>đếm số lần và thời gian</b> em rời khỏi trang, cảnh báo em và <b>báo cho giáo viên</b>.</li></ul>'
  +'<div class="ready"><button id="bStartTest">&#9654; Start the test</button><p>Wait until your teacher tells you to start.</p></div></div>'
  +'<div id="lWrap">'+LP.map(function(p){return LT.parts[p]}).join('\n')
- +'<div class="finish" id="lDone"><button id="bLDone">&#10004; I&rsquo;ve finished my Listening part &rarr;</button><p class="hint">Then Reading &amp; Writing starts ('+RW_MIN+' minutes). You cannot come back to the Listening.</p></div></div>'
+ +'<div class="finish" id="lDone"><button id="bLDone">&#10004; I&rsquo;ve finished my Listening part &rarr;</button><p class="hint">Then '+RWN+' starts ('+RW_MIN+' minutes). You cannot come back to the Listening.</p></div></div>'
  +'<div id="rwWrap">'+RWP.map(function(p){return RT.parts[p]}).join('\n')
  +'<div class="finish" id="rwDone"><button id="bSubmit">&#128228; Submit my test</button></div></div>'
  +'<div id="result"></div></main>'
@@ -64,7 +74,7 @@ document.title=TITLE;
 /* no audio for students: the teacher plays it */
 $$('#lWrap .part').forEach(function(sec){var pl=$('.player',sec);if(!pl)return;var tr=TRACKS[SES.l],i=+sec.id.replace(/\D/g,'')-1;
   var d=document.createElement('div');d.className='lnote';
-  d.innerHTML='<span class="ico">&#128226;</span><div><b>Listening Part '+(i+1)+' audio'+(tr?' &middot; Track '+(tr.length?tr[i]:tr+i):'')+'</b><span>Listen to the audio your teacher plays. You will hear it twice.</span></div>';
+  d.innerHTML='<span class="ico">&#128226;</span><div><b>Listening '+(PRIMER?'Task ':'Part ')+(i+1)+' audio'+(tr&&!PRIMER?' &middot; Track '+(tr.length?tr[i]:tr+i):'')+'</b><span>Listen to the audio your teacher plays. You will hear it twice.</span></div>';
   pl.parentNode.replaceChild(d,pl)});
 
 /* ---------- answers ---------- */
@@ -74,7 +84,7 @@ function getVal(id){var els=$$('[name="'+id+'"]');if(!els.length)return '';
   if(els[0].type==='radio'){var c=els.filter(function(e){return e.checked})[0];return c?c.value:''}
   return els[0].value.replace(/\s+/g,' ').trim()}
 function setVal(id,v){$$('[name="'+id+'"]').forEach(function(e){if(e.type==='radio')e.checked=(e.value===v);else e.value=v})}
-function isWriting(id){return id==='RW31'||id==='RW32'}
+function isWriting(id){return PRIMER?id==='RW200':id==='RW31'||id==='RW32'}
 function countWords(t){t=t.trim();return t?t.split(/\s+/).length:0}
 function updWC(ta){var box=ta.parentNode.querySelector('.wc');if(!box)return;var w=countWords(ta.value);box.querySelector('.cnt').textContent=w;box.className='wc'+(w>=+ta.dataset.min?' ok':'')}
 ids.forEach(function(id){var v=load('a_'+id);if(v!==null)setVal(id,v)});
@@ -97,7 +107,7 @@ function show(){
   $('#rwWrap').style.display=ph==='rw'?'':'none';
   $('#navL').style.display=ph==='listen'?'':'none';
   $('#navRW').style.display=ph==='rw'?'':'none';
-  $('#phName').textContent=ph==='listen'?'Listening':ph==='rw'?'Reading & Writing':ph==='done'?'Result':'Test';
+  $('#phName').textContent=ph==='listen'?'Listening':ph==='rw'?(PRIMER?'Part 2':'Reading & Writing'):ph==='done'?'Result':'Test';
   lock('#lWrap',ph!=='listen');lock('#rwWrap',ph!=='rw');
   if(ph==='ready'){clock.textContent=L_MIN+':00';bar.style.width='100%'}
   if(typeof watchShow==='function')watchShow();
@@ -129,7 +139,7 @@ function toRW(auto){
   store('lUsed',String(Math.min(L_MS,endL-ls)));
   store('rwStart',String(endL));store('rwEnd',String(endL+RW_MS));
   setPhase('rw');
-  say(auto?'&#9200; Listening time is over. <b>Reading &amp; Writing has started</b> &ndash; you have '+RW_MIN+' minutes.':'');
+  say(auto?'&#9200; Listening time is over. <b>'+RWN+' has started</b> &ndash; you have '+RW_MIN+' minutes.':'');
   if(auto)setTimeout(function(){say('')},12000);
   run();
 }
@@ -151,7 +161,7 @@ var DLG=false;function ask(m){DLG=true;try{return confirm(m)}finally{setTimeout(
 var MYID=Math.random().toString(36).slice(2),DUP=false;
 function num(k){return +load(k)||0}
 function active(){return PHASE==='listen'||PHASE==='rw'}
-function phLabel(){return PHASE==='listen'?'Listening':'R&W'}
+function phLabel(){return PHASE==='listen'?'Listening':PRIMER?'Part 2':'R&W'}
 function hm(ms){var s=Math.round(ms/1000),m=Math.floor(s/60);s=s%60;return m+':'+(s<10?'0':'')+s}
 function clockAt(){var end=+load(PHASE==='listen'?'lEnd':'rwEnd');return fmt(end-Date.now())+' left'}
 function logIt(t){var l=load('wLog')||'';l=(l?l+'; ':'')+t;if(l.length>1500)l=l.slice(-1500);store('wLog',l)}
@@ -212,29 +222,29 @@ function results(){
   var when=new Date(+load('attempt')||Date.now()).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
   var h='<h2>Your test result</h2><div id="scoreBox"></div>'
    +'<div class="rhead"><div><span>Name</span><br><b>'+escH(NAME)+' ('+escH(CLASS)+')</b></div><div><span>Test code</span><br><b>'+CODE+'</b></div>'
-   +'<div><span>Listening time</span><br><b>'+lUsed+'</b></div><div><span>Reading &amp; Writing time</span><br><b>'+rwUsed+'</b></div>'
+   +'<div><span>Listening time</span><br><b>'+lUsed+'</b></div><div><span>'+RWN+' time</span><br><b>'+rwUsed+'</b></div>'
    +'<div><span>Date</span><br><b>'+when+'</b></div></div>'
    +((num('wLeaves')||num('wCloses')||num('wDup'))?'<p class="send err">&#9888;&#65039; Em đã rời khỏi trang bài thi <b>'+num('wLeaves')+' lần</b> (tổng cộng '+hm(num('wAway'))+'), đóng/tải lại trang <b>'+num('wCloses')+' lần</b>, mở bài thi ở 2 tab <b>'+num('wDup')+' lần</b>. Giáo viên sẽ nhìn thấy thông tin này.</p>':'')
    +'<div id="sendBox"></div>'
    +'<div class="rbtns"><button id="bPrint">Print / Save as PDF</button></div>';
   if(wIds.length){
     h+='<h3>Your writing</h3>';
-    wIds.forEach(function(id){var v=getVal(id);h+='<p><b>Q'+id.slice(2)+' '+(id==='RW31'?'email':'story')+'</b> ('+countWords(v)+' words):<br>'+(v?escH(v).replace(/\n/g,'<br>'):'<span class="un">not answered</span>')+'</p>'});
-    h+='<p class="hint">Your writing (Questions 31 and 32) is marked by your teacher. It is not included in the score.</p>';
+    wIds.forEach(function(id){var v=getVal(id);h+='<p><b>'+(PRIMER?'Writing':'Q'+id.slice(2)+' '+(id==='RW31'?'email':'story'))+'</b> ('+countWords(v)+' words):<br>'+(v?escH(v).replace(/\n/g,'<br>'):'<span class="un">not answered</span>')+'</p>'});
+    h+='<p class="hint">'+(PRIMER?'Your writing is marked by your teacher.':'Your writing (Questions 31 and 32) is marked by your teacher.')+' It is not included in the score.</p>';
   }
   var r=$('#result');r.innerHTML=h;r.style.display='block';
   $('#bPrint').onclick=function(){window.print()};
   var box=$('#sendBox'),sb=$('#scoreBox');
   function showScore(j){
     sb.innerHTML='<div class="bandbox score"><div class="pct">'+j.percent+'%</div><div><div class="bname">'+j.score+' out of '+j.max+' correct</div>'
-      +'<div class="bsub">Listening '+j.lS+' / '+j.lMax+' &middot; Reading '+j.rwS+' / '+j.rwMax+'. Your teacher will mark your Writing and Speaking.</div></div></div>';
+      +'<div class="bsub">Listening '+j.lS+' / '+j.lMax+' &middot; '+(PRIMER?'Vocabulary, Grammar &amp; Reading ':'Reading ')+j.rwS+' / '+j.rwMax+'. Your teacher will mark your Writing and Speaking.</div></div></div>';
     box.innerHTML='<div class="send ok">&#10003; Your test has been sent to your teacher.</div>';
     try{localStorage.setItem('a2key_st_exam'+CODE,'done:'+j.percent+'%')}catch(e){}
   }
   var saved=null;try{saved=JSON.parse(load('res')||'null')}catch(e){}
   if(saved&&saved.ok){showScore(saved);return}
   var data={type:'submit',token:SES.token,timestamp:new Date(+load('attempt')||Date.now()).toISOString(),name:NAME,className:CLASS,
-    lUsed:lUsed,rwUsed:rwUsed,leaves:num('wLeaves'),away:hm(num('wAway')),closes:num('wCloses'),dupTabs:num('wDup'),wLog:load('wLog')||'',q31:getVal('RW31'),q31words:countWords(getVal('RW31')),q32:getVal('RW32'),q32words:countWords(getVal('RW32')),answers:{}};
+    lUsed:lUsed,rwUsed:rwUsed,leaves:num('wLeaves'),away:hm(num('wAway')),closes:num('wCloses'),dupTabs:num('wDup'),wLog:load('wLog')||'',q31:getVal(WQ),q31words:countWords(getVal(WQ)),q32:PRIMER?'':getVal('RW32'),q32words:PRIMER?0:countWords(getVal('RW32')),answers:{}};
   lIds.concat(rwIds).forEach(function(id){data.answers[id]=getVal(id)});
   function send(){
     box.innerHTML='<div class="send wait">&#8987; Sending your test to your teacher&hellip; Please do not close this page.</div>';

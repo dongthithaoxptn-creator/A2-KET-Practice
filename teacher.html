@@ -115,7 +115,8 @@ function start(R){
 var EX=R.exams,TR=window.KET_TRACKS,SP=window.KET_SPEAKING||{},sel=document.getElementById('sel'),OPEN=R.open||{},SKEW=(R.now||Date.now())-Date.now();
 Object.keys(R.speak||{}).forEach(function(k){SP[k]=R.speak[k]});
 window.KET_TNAME=function(t){return R.names[t]||'Test '+t};
-var codes=Object.keys(EX).map(Number).sort(function(a,b){return a-b});
+/* the Primer Mock Test (codes 501-502) comes first: it is the first test of the course */
+var codes=Object.keys(EX).map(Number).sort(function(a,b){var pa=EX[a].kind?0:1,pb=EX[b].kind?0:1;return pa-pb||a-b});
 function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function src(t,p){return 'audio/test'+t+'-part'+p+(t===3?'.mp3':'.m4a')}
 function trk(t,p){var x=TR[t];return x&&x.length?x[p-1]:x+p-1}
@@ -125,17 +126,19 @@ function to(c){return '<span class="to'+(c==='B'?' b':'')+'">'+(c==='both'?'Each
 function lc(t){return t.charAt(0).toLowerCase()+t.slice(1)}
 /* final test codes 1-14; progress test codes 101-402 (Progress Test 1 version A = 101, version B = 102 ...) */
 function ver(e){return String.fromCharCode(64+e.v)}
-function kind(c){var e=EX[c];return e.pt?'Progress Test '+e.pt+' &middot; version '+ver(e):'Final test'}
+function pver(e){return e.v===2?'Plus':'Standard'}
+function kind(c){var e=EX[c];return e.kind?'Primer Mock Test &middot; '+pver(e):e.pt?'Progress Test '+e.pt+' &middot; version '+ver(e):'Final test'}
 function lparts(e){return e.lp?e.lp.map(function(p){return +p.slice(1)}):[1,2,3,4,5]}
 function pl(list){return list.map(function(p){return p.replace(/\D/g,'')}).join(', ')}
 var lastPT=-1;
 codes.forEach(function(c){var e=EX[c];
-  var grp=e.pt?'Progress Test '+e.pt:'Final test';
-  if(e.pt!==lastPT){var og=document.createElement('optgroup');og.label=grp;sel.appendChild(og);lastPT=e.pt;
-    var hr=document.getElementById('all').insertRow(-1);hr.className='grp';hr.innerHTML='<td colspan="6"><b>'+grp+'</b>'+(e.pt?' &middot; Listening Parts '+pl(e.lp)+' ('+e.lmin+' min) &middot; R&amp;W Parts '+pl(e.rwp)+' ('+e.rwmin+' min) &middot; Speaking Parts 1&ndash;2':' &middot; full test: Listening (35 min), R&amp;W (60 min), Speaking')+'</td>'}
-  var o=document.createElement('option');o.value=c;o.innerHTML='Code '+c+(e.pt?' &middot; version '+ver(e):'');sel.lastChild.appendChild(o);
+  var grp=e.kind?'Primer Mock Test':e.pt?'Progress Test '+e.pt:'Final test',gk=e.kind||e.pt;
+  if(gk!==lastPT){var og=document.createElement('optgroup');og.label=grp;sel.appendChild(og);lastPT=gk;
+    var hr=document.getElementById('all').insertRow(-1);hr.className='grp';hr.innerHTML='<td colspan="6"><b>'+grp+'</b>'+(e.kind?' &middot; end of the primer phase (Prepare 1 Units 1&ndash;6, 9, 10) &middot; Listening 2 tasks ('+e.lmin+' min) &middot; Part 2: Vocabulary, Grammar, Reading, Writing ('+e.rwmin+' min) = '+(e.lmin+e.rwmin)+' minutes in total &middot; Speaking with you in the rest of the lesson':e.pt?' &middot; Listening Parts '+pl(e.lp)+' ('+e.lmin+' min) &middot; R&amp;W Parts '+pl(e.rwp)+' ('+e.rwmin+' min) &middot; Speaking Parts 1&ndash;2':' &middot; full test: Listening (35 min), R&amp;W (60 min), Speaking')+'</td>'}
+  var o=document.createElement('option');o.value=c;o.innerHTML='Code '+c+(e.kind?' &middot; '+pver(e):e.pt?' &middot; version '+ver(e):'');sel.lastChild.appendChild(o);
   var r=document.getElementById('all').insertRow(-1);r.id='row'+c;
-  r.innerHTML='<td>'+c+(e.pt?' <small>('+ver(e)+')</small>':'')+'</td><td>'+TN(e.l)+'</td><td>'+(e.pt?'Parts '+pl(e.lp):trks(e.l))+'</td><td>'+TN(e.rw)+(e.pt?' <small>Parts '+pl(e.rwp)+'</small>':'')+'</td><td>'+(e.sp?TN(e.sp):'&ndash;')+'</td><td id="os'+c+'"></td>'});
+  r.innerHTML=e.kind?'<td>'+c+' <small>('+pver(e)+')</small></td><td>'+TN(e.l)+'</td><td>Tasks 1&ndash;2</td><td>'+TN(e.rw)+'</td><td>Short task (teacher page)</td><td id="os'+c+'"></td>'
+   :'<td>'+c+(e.pt?' <small>('+ver(e)+')</small>':'')+'</td><td>'+TN(e.l)+'</td><td>'+(e.pt?'Parts '+pl(e.lp):trks(e.l))+'</td><td>'+TN(e.rw)+(e.pt?' <small>Parts '+pl(e.rwp)+'</small>':'')+'</td><td>'+(e.sp?TN(e.sp):'&ndash;')+'</td><td id="os'+c+'"></td>'});
 
 /* ---- open / close a test code ---- */
 function hm(t){return new Date(t-SKEW).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
@@ -162,6 +165,12 @@ function refresh(){KETLOCK.call({type:'teacher',action:'status',pw:pw()}).then(f
 setInterval(refresh,30000);
 
 /* ---- the full speaking test (examiner script, as in the book) ---- */
+/* the Primer Mock Test: a short speaking task from Prepare 1 (Term 1 and Term 2 tests) */
+function pspeaking(e){var k=e.spk;if(!k)return '<p>No speaking test for this code.</p>';
+  return '<p><b>Primer Mock Test &middot; Speaking</b> &middot; from Prepare 1 Term 1 and Term 2 tests. The written test takes '+(e.lmin+e.rwmin)+' minutes (Listening '+e.lmin+' + Part 2 '+e.rwmin+'). Do the speaking in the rest of the lesson: about 5 minutes for each pair. You can call pairs out while the others are still writing, or after everyone has finished. Give a mark from 0 to 10 in the &ldquo;Speaking mark&rdquo; column of the A2 Primer test tab.</p>'
+   +'<h3>Part 1 <small>&middot; '+esc(k.p1.title)+'</small></h3><p class="do">'+esc(k.p1.do)+'</p><ol>'+k.p1.qs.map(function(q){return '<li>'+to('both')+esc(q)+'</li>'}).join('')+'</ol>'
+   +'<h3>Part 2 <small>&middot; '+esc(k.p2.title)+'</small></h3><p class="do">'+esc(k.p2.do)+'</p><ol>'+k.p2.lines.map(function(l){return '<li>'+to(l[0])+esc(l[1])+'</li>'}).join('')+'</ol>'
+   +'<p class="do">Students may change the day, time and address. Listen for correct questions (Would you like &hellip;? When is it? What time &hellip;? What&rsquo;s your address? Can you bring &hellip;?).</p>'}
 function speaking(n){
   var d=SP[n];if(!d)return '<p>No speaking test for this code.</p>';
   var p1=d.p1,p2=d.p2,h='<p><b>Speaking test from '+TN(n)+'</b> &middot; 8&ndash;10 minutes &middot; two candidates (A and B). With one student, ask that student all the questions.</p>';
@@ -205,13 +214,16 @@ document.getElementById('tL').onclick=function(){setTab('L')};
 document.getElementById('tS').onclick=function(){setTab('S')};
 
 function show(){var c=+sel.value,e=EX[c],h='';
-  document.getElementById('info').innerHTML='<b>'+kind(c)+'</b><br>'+(e.pt
+  document.getElementById('info').innerHTML='<b>'+kind(c)+'</b><br>'+(e.kind
+    ?'From <b>'+TN(e.rw)+'</b> &middot; Listening 2 tasks ('+e.lmin+' min) &middot; Part 2: Vocabulary, Grammar, Reading &amp; Writing ('+e.rwmin+' min) &middot; Speaking: short task on the Speaking tab'
+    :e.pt
     ?'Listening Parts '+pl(e.lp)+' from <b>'+TN(e.l)+'</b> ('+e.lmin+' min) &middot; R&amp;W Parts '+pl(e.rwp)+' from <b>'+TN(e.rw)+'</b> ('+e.rwmin+' min) &middot; Speaking: <b>'+TN(e.sp)+'</b>'
     :'Listening: <b>'+TN(e.l)+'</b> (tracks '+trks(e.l)+') &middot; R&amp;W: <b>'+TN(e.rw)+'</b> &middot; Speaking: <b>'+TN(e.sp)+'</b>');
-  lparts(e).forEach(function(p){h+='<div class="trk"><b>Listening Part '+p+'</b> &middot; '+(e.l>=15?'':e.l>=7?'Ready CD track ':'Track ')+trk(e.l,p)+'<audio controls preload="none" src="'+src(e.l,p)+'"></audio></div>'});
+  if(e.kind)[[1,'Paul and Rose (Prepare 1 Term 1 test)'],[2,'Five short dialogues (Prepare 1 Unit 10 test)']].forEach(function(x){h+='<div class="trk"><b>Listening Task '+x[0]+'</b> &middot; '+x[1]+' &middot; the recording plays twice<audio controls preload="none" src="'+src(e.l,x[0])+'"></audio></div>'});
+  else lparts(e).forEach(function(p){h+='<div class="trk"><b>Listening Part '+p+'</b> &middot; '+(e.l>=15?'':e.l>=7?'Ready CD track ':'Track ')+trk(e.l,p)+'<audio controls preload="none" src="'+src(e.l,p)+'"></audio></div>'});
   document.getElementById('tracks').innerHTML=h;
   document.getElementById('bWhole').href='preview.html?code='+c;
-  document.getElementById('spPanel').innerHTML=speaking(e.sp);
+  document.getElementById('spPanel').innerHTML=e.kind?pspeaking(e):speaking(e.sp);
   var ov=document.getElementById('picOv'),open=function(){document.getElementById('picImg').src='img/test'+e.sp+'/sp2.png';document.getElementById('picQ').textContent=SP[e.sp]?SP[e.sp].p2.task:'';ov.classList.add('on')};
   var b=document.getElementById('bPics');if(b){b.onclick=open;document.getElementById('spImg').onclick=open}
   codes.forEach(function(x){document.getElementById('row'+x).className=x===c?'on':''});

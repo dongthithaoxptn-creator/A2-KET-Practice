@@ -30,12 +30,12 @@
  <div id="choice">
   <div class="choice2">
    <a class="pickbtn prac" href="#practice"><span class="ic">&#128218;</span><b>Practice</b><span>Choose any practice test: full test, one paper, speaking, or one part. You see the answers at the end.</span></a>
-   <a class="pickbtn exam" href="#test"><span class="ic">&#128221;</span><b>Test</b><span>Do a progress test or the final test with the code and PIN your teacher gives you. Listening first, then Reading &amp; Writing.</span></a>
+   <a class="pickbtn exam" href="#test"><span class="ic">&#128221;</span><b>Test</b><span>Do the primer mock test, a progress test or the final test with the code and PIN your teacher gives you. Listening first, then Reading &amp; Writing.</span></a>
   </div>
  </div>
  <div id="vTest" style="display:none">
   <p class="backln"><a href="#">&larr; Back</a></p>
-  <div class="examcard" id="examcard"><div><h2>&#128221; Take a test</h2><p>Progress tests and the final test. Listening first, then Reading &amp; Writing. Your teacher gives you the test code and the PIN.</p></div>
+  <div class="examcard" id="examcard"><div><h2>&#128221; Take a test</h2><p>The primer mock test, progress tests and the final test. Listening first, then Reading &amp; Writing. Your teacher gives you the test code and the PIN.</p></div>
    <div class="go"><input id="code" type="number" inputmode="numeric" min="1" placeholder="Test code"><input id="pin" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN"><button id="bCode">Start &rarr;</button></div><p class="msg" id="codeMsg"></p></div>
  </div>
  <div id="vPractice" style="display:none">
@@ -126,7 +126,7 @@ function goCode(){
     var old=null;try{old=JSON.parse(localStorage.getItem('a2key_exs'+c)||'null')}catch(e){}
     /* same opening as before and not finished yet: carry on with the saved answers */
     if(!(old&&old.oid===r.oid&&localStorage.getItem('a2key_ex_'+old.token+'_phase')!=='done'))
-      localStorage.setItem('a2key_exs'+c,JSON.stringify({token:r.token,oid:r.oid,l:r.l,rw:r.rw,kl:r.kl,krw:r.krw,pt:r.pt,v:r.v,lp:r.lp,rwp:r.rwp,lmin:r.lmin,rwmin:r.rwmin}));
+      localStorage.setItem('a2key_exs'+c,JSON.stringify({token:r.token,oid:r.oid,l:r.l,rw:r.rw,kl:r.kl,krw:r.krw,pt:r.pt,v:r.v,lp:r.lp,rwp:r.rwp,lmin:r.lmin,rwmin:r.rwmin,kind:r.kind||''}));
     location.href='exam.html?code='+c;
   }).catch(function(){busy=false;msg.style.color='';msg.textContent='Could not connect. Check your internet and try again.'});
 }
