@@ -43,7 +43,7 @@ app.innerHTML='<div id="bar"><div class="bar-in"><div class="brand"><a class="ho
  +'<div id="clock" role="timer" aria-live="off">'+L_MIN+':00</div></div>'
  +'<div id="prog"><i></i></div><nav id="navL">'+navOf(LP)+'<a href="#lDone">Finished</a></nav><nav id="navRW">'+navOf(RWP)+'<a href="#rwDone">Submit</a></nav>'
  +'<div id="banner"></div><div id="watch">&#9888;&#65039; <b>Không rời khỏi trang này khi làm bài</b>: không mở tab hay ứng dụng khác, không đóng hoặc tải lại trang, không mở bài thi ở 2 tab. Mọi lần vi phạm đều được ghi lại và gửi cho giáo viên. <span id="wCnt"></span></div></div><main>'
- +'<div class="intro" id="intro"><h1>A2 Key for Schools &ndash; '+TNAME+' <span class="mode">Test code '+CODE+'</span></h1>'
+ +'<div class="intro" id="intro"><div class="brandline"><img src="img/logo.png" alt="">BỘ MÔN TIẾNG ANH</div><h1>A2 Key for Schools &ndash; '+TNAME+' <span class="mode">Test code '+CODE+'</span></h1>'
  +'<div class="student">&#128100; <span>Student: <b>'+escH(NAME)+'</b> &middot; Class: <b>'+escH(CLASS)+'</b></span><a href="index.html?change=1">Not you? Change</a></div>'
  +'<div class="exparts"><div class="expart l"><b>1. Listening</b><span>'+pdesc(LP,5,'Questions 1&ndash;25')+' &middot; '+L_MIN+' minutes</span></div><div class="expart"><b>2. Reading &amp; Writing</b><span>'+pdesc(RWP,7,'Questions 1&ndash;32')+' &middot; '+RW_MIN+' minutes</span></div></div>'
  +'<ul><li><b>Listening comes first.</b> Your teacher plays the audio for the whole class &ndash; listen carefully. There is no audio on your screen.</li>'
